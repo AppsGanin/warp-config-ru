@@ -215,6 +215,13 @@ async function onCallback(cq: TgCallback): Promise<void> {
     return;
   }
 
+  // В старых сообщениях могут остаться кнопки с удалённым адресом.
+  if ((kind === "h" || kind === "g") && !HOST_CHOICES.some((host) => host === p2)) {
+    await answer(cq.id, "Этот адрес больше не используется. Выберите другой.");
+    await show(endpointMenu(formatOf(p1)));
+    return;
+  }
+
   if (kind === "g") {
     await answer(cq.id);
     await edit(chatId, messageId, "⏳ Генерирую конфиг…", []);

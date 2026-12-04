@@ -9,14 +9,15 @@ export const DEFAULT_PORT_CHOICE: WarpPortChoice = "auto";
 
 /**
  * Эндпоинты WARP: официальный хостнейм + anycast-IP из разных /24 — если один
- * диапазон режут у провайдера, работают другие. «Авто» пробивает пул по TCP и
- * берёт быстрейший живой.
+ * диапазон режут у провайдера, работают другие. «Авто» выбирает случайный IP из пула.
  */
 export const WARP_HOSTS = [
   "engage.cloudflareclient.com",
   "162.159.192.1",
-  "162.159.193.1",
+  "162.159.192.2",
   "162.159.195.1",
+  "162.159.195.2",
+  "188.114.96.1",
 ] as const;
 export type WarpHost = (typeof WARP_HOSTS)[number];
 export type WarpHostChoice = WarpHost | "auto";
@@ -24,7 +25,7 @@ export const DEFAULT_HOST_CHOICE: WarpHostChoice = "auto";
 
 export interface GenerateRequest {
   format: ConfigFormat;
-  /** Конкретный хост или «auto» (быстрейший живой из пула). */
+  /** Конкретный хост или «auto» (случайный IP из пула). */
   host?: WarpHostChoice;
   /** Конкретный порт или «auto» (случайный из пула). */
   port?: WarpPortChoice;

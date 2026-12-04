@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, JetBrains_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 
 const sans = Manrope({
@@ -60,8 +60,8 @@ export default function RootLayout({
       </head>
       <body>
         {children}
-        {/* Аналитику включаем только на Vercel — вне его (локально, другой хостинг) не трекаем. */}
-        {process.env.VERCEL && <Analytics />}
+        {/* GA4 работает на любом хостинге; включается только при заданном NEXT_PUBLIC_GA_ID. */}
+        {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
       </body>
     </html>
   );

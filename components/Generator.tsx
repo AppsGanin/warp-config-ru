@@ -14,7 +14,7 @@ import type {
   WarpPortChoice,
 } from "@/types";
 import { DEFAULT_HOST_CHOICE, DEFAULT_PORT_CHOICE, WARP_HOSTS, WARP_PORTS } from "@/config/endpoints";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 
 const FORMAT_OPTIONS: readonly { value: ConfigFormat; label: string }[] = [

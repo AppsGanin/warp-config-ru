@@ -13,13 +13,14 @@ import type {
   WarpPort,
   WarpPortChoice,
 } from "@/types";
-import { DEFAULT_HOST_CHOICE, DEFAULT_PORT_CHOICE, WARP_HOSTS, WARP_PORTS } from "@/types";
+import { DEFAULT_HOST_CHOICE, DEFAULT_PORT_CHOICE, WARP_HOSTS, WARP_PORTS } from "@/config/endpoints";
 import { track } from "@vercel/analytics";
 import { useEffect, useRef, useState } from "react";
 
 const FORMAT_OPTIONS: readonly { value: ConfigFormat; label: string }[] = [
   { value: "amneziawg", label: "Amnezia" },
   { value: "clash", label: "Clash" },
+  { value: "xray", label: "Xray" },
 ];
 
 /** Полное имя формата для заголовков и сводки. */
@@ -27,6 +28,8 @@ function formatLabel(format: ConfigFormat): string {
   switch (format) {
     case "amneziawg":
       return "AmneziaWG";
+    case "xray":
+      return "Xray";
     case "clash":
       return "Clash";
   }

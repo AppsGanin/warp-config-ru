@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { DNS_SERVERS, DOH_SERVERS } from "@/config/dns";
 
 // Single universal template (PC / phone / router) — the source of truth; there
 // is no generator. Force-bundled into the function via next.config.mjs.
@@ -22,8 +23,8 @@ export interface ClashParams {
  * anchor, so the key, host and port each substitute once and cover all three.
  *
  * The template is v4-only by default; `ipv6` flips it to dual-stack with four
- * coordinated edits (see below). Everything else — the DNS resolvers, the
- * routing — is static in the template, which is the source of truth.
+ * coordinated edits (see below). DNS resolvers and their direct routes come
+ * from the shared DNS_SERVERS constant; other routing stays in the template.
  *
  * The template lives in `config/templates/`; it is force-bundled into the
  * serverless function via `outputFileTracingIncludes` in `next.config.mjs`.
@@ -41,6 +42,9 @@ export async function buildClash(p: ClashParams): Promise<string> {
   // Node-level fields are indented 4 spaces; `tproxy-port:` sits at column 0 and
   // `ports:` (sniffer) has a different key, so neither is touched.
   let out = template
+    .replace(/DOH_SERVERS/g, JSON.stringify(DOH_SERVERS))
+    .replace(/DNS_SERVERS/g, JSON.stringify(DNS_SERVERS))
+    .replace("  - DNS_DIRECT_RULES", DNS_SERVERS.map((ip) => `  - IP-CIDR,${ip}/32,DIRECT,no-resolve`).join("\n"))
     .replace(/private-key:[^\n]*/, `private-key: ${p.privateKey}`)
     .replace(/^ {4}server:.*$/gm, `    server: ${p.host}`)
     .replace(/^ {4}port:.*$/gm, `    port: ${p.port}`);

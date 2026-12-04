@@ -19,7 +19,7 @@ const jetbrains = JetBrains_Mono({
 
 const TITLE = "WARP Config RU";
 const DESCRIPTION =
-  "Рабочие конфиги Cloudflare WARP за пару секунд — AmneziaWG и Clash, со свежими ключами.";
+  "Рабочие конфиги Cloudflare WARP за пару секунд — AmneziaWG, Clash и Xray, со свежими ключами.";
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -1,3 +1,5 @@
+import { DNS_SERVERS } from "@/config/dns";
+
 const MTU = 1280;
 
 // Константы WARP, одинаковые для всех регистраций: глобальный публичный ключ
@@ -5,9 +7,6 @@ const MTU = 1280;
 // config/templates/clash.yaml.
 const WARP_PUBLIC_KEY = "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=";
 const CLIENT_IPV4 = "172.16.0.2";
-
-// IPv4-резолверы MALW DNS и Перевала используются также в config/templates/clash.yaml.
-const DNS = ["179.254.166.171", "164.5.224.81", "153.80.200.170"];
 
 // AmneziaWG 1.5 I1-маски (мимикрия под QUIC-handshake), из референсного
 // warp-config-generator. Каждая — готовая строка `I1 = <b 0x...>`; на конфиг
@@ -35,7 +34,7 @@ export interface AmneziaWGParams {
  * values — only the junk (Jc) and I1 signature survive against it.
  */
 export function buildAmneziaWG(p: AmneziaWGParams): string {
-  const dns = DNS.join(", ");
+  const dns = DNS_SERVERS.join(", ");
   const address = p.ipv6 ? `${CLIENT_IPV4}, ${p.clientIPv6}` : CLIENT_IPV4;
   const allowedIPs = p.ipv6 ? "0.0.0.0/0, ::/0" : "0.0.0.0/0";
 

@@ -89,6 +89,8 @@ export function summarize(meta: ConfigMeta): string {
   switch (meta.format) {
     case "amneziawg":
       return `AmneziaWG · ${meta.endpoint ?? "—"}`;
+    case "xray":
+      return `Xray · ${meta.endpoint ?? "—"}`;
     case "clash":
       return "Clash";
   }

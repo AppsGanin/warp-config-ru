@@ -1,7 +1,7 @@
 import { generateConfig } from "./warp";
 import { SPONSOR, isSponsorEnabled } from "@/config/sponsor";
 import { DONATE_URL } from "@/config/donate";
-import { WARP_HOSTS, WARP_PORTS } from "@/types";
+import { WARP_HOSTS, WARP_PORTS } from "@/config/endpoints";
 import type { ConfigFormat, WarpHostChoice, WarpPort, WarpPortChoice } from "@/types";
 
 /** Подпись для выбора эндпоинта: «Авто» или сам хост. */
@@ -45,6 +45,7 @@ export interface TgUpdate {
 const FORMAT = {
   amneziawg: { emoji: "⚡", label: "AmneziaWG" },
   clash: { emoji: "🧩", label: "Clash" },
+  xray: { emoji: "🔷", label: "Xray" },
 } as const;
 
 const kb = (rows: Btn[][]) => ({ inline_keyboard: rows });
@@ -113,10 +114,11 @@ function formatMenu(): Menu {
       "👋 <b>WARP Config RU</b>\n\n" +
       "Сгенерирую рабочий конфиг Cloudflare WARP со свежими ключами.\n\n" +
       "Формат:",
-    // Оба формата ведут к выбору эндпоинта → порта. IPv6 выключен (включить
+    // Все форматы ведут к выбору эндпоинта → порта. IPv6 выключен (включить
     // можно на сайте).
     rows: [
       [btn(`${FORMAT.amneziawg.emoji} AmneziaWG`, "f:amneziawg"), btn(`${FORMAT.clash.emoji} Clash`, "f:clash")],
+      [btn(`${FORMAT.xray.emoji} Xray`, "f:xray")],
     ],
   };
 }
@@ -152,9 +154,11 @@ function summary(format: ConfigFormat, host: string, port: WarpPortChoice): stri
   return `${f.emoji} <b>${f.label}</b> · ${hostLabel(host)} · ${portLabel(port)}`;
 }
 
-/** callback-параметр (p1) в формат; всё, кроме "clash", считаем AmneziaWG. */
+/** Неизвестный callback-формат оставляем совместимым с AmneziaWG. */
 function formatOf(p1: string): ConfigFormat {
   switch (p1) {
+    case "xray":
+      return "xray";
     case "clash":
       return "clash";
     default:
@@ -164,6 +168,8 @@ function formatOf(p1: string): ConfigFormat {
 
 function captionFor(format: ConfigFormat): string {
   switch (format) {
+    case "xray":
+      return "📥 <b>Импорт:</b> полный JSON-конфиг для Xray-core с поддержкой WireGuard и freedom noises. DNS идёт напрямую. SOCKS: 127.0.0.1:10808, HTTP: 127.0.0.1:10809.";
     case "amneziawg":
       return "📥 <b>Импорт:</b> откройте файл в AmneziaVPN (нужен клиент с поддержкой awg).";
     case "clash":
@@ -185,6 +191,7 @@ async function onMessage(m: TgMessage): Promise<void> {
       "Я генерирую рабочие конфиги <b>Cloudflare WARP</b> со свежими ключами.\n\n" +
         "• <b>AmneziaWG</b> (.conf) — для AmneziaVPN\n" +
         "• <b>Clash</b> (.yaml) — для Mihomo Party / FlClash / Nikki\n\n" +
+        "• <b>Xray</b> (.json) — полный конфиг Xray-core с noise-пакетами\n\n" +
         "Нажмите /start, чтобы начать.\n\n" +
         "❤️ Проект бесплатный — поддержать можно по кнопке ниже.",
       [[link("❤️ Поддержать проект", DONATE_URL)]],

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateConfig } from "@/lib/warp";
-import { WARP_HOSTS, WARP_PORTS, DEFAULT_HOST_CHOICE, DEFAULT_PORT_CHOICE } from "@/types";
+import { WARP_HOSTS, WARP_PORTS, DEFAULT_HOST_CHOICE, DEFAULT_PORT_CHOICE } from "@/config/endpoints";
 import type { ApiResponse, WarpHost, WarpHostChoice, WarpPort, WarpPortChoice } from "@/types";
 
 // Registration calls Cloudflare per request and must never be cached; needs the
@@ -18,7 +18,7 @@ export async function POST(req: Request): Promise<NextResponse<ApiResponse>> {
 
   const b = body as Record<string, unknown>;
 
-  if (b.format !== "amneziawg" && b.format !== "clash") {
+  if (b.format !== "amneziawg" && b.format !== "clash" && b.format !== "xray") {
     return NextResponse.json({ success: false, error: "Неизвестный формат" }, { status: 400 });
   }
   const format = b.format;

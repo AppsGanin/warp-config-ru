@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Рабочие конфиги Cloudflare WARP за пару секунд — AmneziaWG и Clash, со свежими ключами.</b>
+  <b>Рабочие конфиги Cloudflare WARP за пару секунд — AmneziaWG, Clash и Xray, со свежими ключами.</b>
 </p>
 
 <p align="center">
@@ -22,8 +22,8 @@
   ⭐ <b>Если проект пригодился — поставьте звезду! Это бесплатно и реально мотивирует развивать его дальше.</b>
 </p>
 
-Минималистичный генератор конфигов Cloudflare WARP в форматах **AmneziaWG 1.5** и
-**Clash**. Для каждой генерации создаётся свежая пара ключей X25519 и регистрируется
+Минималистичный генератор конфигов Cloudflare WARP в форматах **AmneziaWG 1.5**,
+**Clash** и **Xray**. Для каждой генерации создаётся свежая пара ключей X25519 и регистрируется
 через официальный WARP API, поэтому конфиги рабочие «из коробки».
 
 Вдохновлён [nellimonix/warp-config-generator-vercel](https://github.com/nellimonix/warp-config-generator-vercel),
@@ -40,9 +40,9 @@
 
 ## ✨ Что внутри
 
-- **Форматы:** AmneziaWG (`.conf`, awg1.5) и Clash (`.yaml`)
-- **DNS:** оба формата используют [MALW DNS](https://info.dns.malw.link/) (`179.254.166.171`, `164.5.224.81`) и [Перевал](https://pereval.top/#setup) (`153.80.200.170`)
-- **Эндпоинты (оба формата):** пул anycast-IP Cloudflare (`162.159.192.1`, `162.159.192.2`, `162.159.195.1`, `162.159.195.2`, `188.114.96.1`) + хостнейм `engage.cloudflareclient.com`. В режиме «Авто» IP выбирается случайно из пула; порт тоже «Авто» — случайный из [`WARP_PORTS`](types.ts) или конкретный
+- **Форматы:** AmneziaWG (`.conf`, awg1.5), Clash (`.yaml`) и Xray (`.json`)
+- **DNS:** все форматы используют [MALW DNS](https://info.dns.malw.link/) (`179.254.166.171`, `164.5.224.81`) и [Перевал](https://pereval.top/#setup) (`153.80.200.170`)
+- **Эндпоинты (все форматы):** пул anycast-IP Cloudflare (`162.159.192.1`, `162.159.192.2`, `162.159.195.1`, `162.159.195.2`, `188.114.96.1`) + хостнейм `engage.cloudflareclient.com`. В режиме «Авто» IP выбирается случайно из пула; порт тоже «Авто» — случайный из [`WARP_PORTS`](config/endpoints.ts) или конкретный
 - **Clash-роутинг:** один универсальный шаблон [`config/templates/clash.yaml`](config/templates/clash.yaml). Три узла Cloudflare WARP на одном IP, отличаются
   маской handshake (AmneziaWG `i1`) — переключаются вручную в клиенте. Российский сегмент
   (`GEOIP,RU`) идёт напрямую, остальное — через WARP.

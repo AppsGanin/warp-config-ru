@@ -31,9 +31,11 @@ dns:
   enable: true
   listen: 0.0.0.0:7874
   ipv6: false
-  default-nameserver: [179.254.166.171, 164.5.224.81, 153.80.200.170]
-  nameserver: [179.254.166.171, 164.5.224.81, 153.80.200.170]
-  proxy-server-nameserver: [179.254.166.171, 164.5.224.81, 153.80.200.170]
+  # Plain DNS is used only to bootstrap DoH server hostnames.
+  default-nameserver: DNS_SERVERS
+  respect-rules: false
+  nameserver: DOH_SERVERS
+  proxy-server-nameserver: DOH_SERVERS
 
 sniffer:
   enable: true
@@ -63,22 +65,22 @@ warp-common: &warp-common
 proxies:
   - name: "#1"
     <<: *warp-common
-    server: 162.159.192.1
-    port: 4500
+    server: WARP_HOST
+    port: WARP_PORT
     amnezia-wg-option:
       <<: *amnezia-common
       i1: *i1-alt1
   - name: "#2"
     <<: *warp-common
-    server: 162.159.192.1
-    port: 4500
+    server: WARP_HOST
+    port: WARP_PORT
     amnezia-wg-option:
       <<: *amnezia-common
       i1: *i1-alt2
   - name: "#3"
     <<: *warp-common
-    server: 162.159.192.1
-    port: 4500
+    server: WARP_HOST
+    port: WARP_PORT
     amnezia-wg-option:
       <<: *amnezia-common
       i1: *i1-alt3
@@ -91,9 +93,7 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
 
 rules:
-  - IP-CIDR,179.254.166.171/32,DIRECT,no-resolve
-  - IP-CIDR,164.5.224.81/32,DIRECT,no-resolve
-  - IP-CIDR,153.80.200.170/32,DIRECT,no-resolve
+  - DNS_DIRECT_RULES
   - IP-CIDR,WARP_ENDPOINT/32,DIRECT,no-resolve
   - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
   - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve

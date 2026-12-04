@@ -33,7 +33,7 @@ export default function Home() {
           </h1>
           <p className="mx-auto mt-3 max-w-md text-pretty text-[15px] leading-relaxed text-body">
             Обход блокировок — бесплатно и без своих серверов. Рабочий конфиг
-            Cloudflare WARP (AmneziaWG или Clash) за пару секунд.
+            Cloudflare WARP (AmneziaWG, Clash или Xray) за пару секунд.
           </p>
         </header>
 

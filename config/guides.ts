@@ -74,7 +74,58 @@ const CLASH_VERGE_STEPS = [
 ];
 const CLASH_VERGE_URL = "https://github.com/clash-verge-rev/clash-verge-rev/releases";
 
+// Полный JSON требует импорта без преобразования в отдельный proxy-узел.
+const XRAY_COMPATIBILITY = "Нужна актуальная версия Xray с поддержкой WireGuard и freedom noises. Поддержка полного JSON подтверждена, но конфиг этого генератора в клиенте ещё не проверен.";
+
+const V2RAYN_GUIDE: OsGuide = {
+  apps: [{
+    name: "v2rayN",
+    steps: [
+      "Установите v2rayN для своей ОС с ядром Xray.",
+      "Servers → Add a custom configuration server → выберите скачанный .json и ядро Xray.",
+      "Активируйте профиль. Для проверки настройте приложение на SOCKS5 127.0.0.1:10808 или HTTP 127.0.0.1:10809.",
+      "TUN с пользовательскими конфигами может требовать отдельной настройки; импорт JSON сам по себе не включает системный VPN.",
+      XRAY_COMPATIBILITY,
+    ],
+    links: [{ app: "v2rayN", url: "https://github.com/2dust/v2rayN/releases" }],
+  }],
+};
+
+const V2RAYNG_GUIDE: OsGuide = {
+  apps: [{
+    name: "v2rayNG",
+    steps: [
+      "Установите актуальную версию v2rayNG.",
+      "Скопируйте весь JSON из генератора и импортируйте его из буфера обмена как пользовательскую конфигурацию — не отдельный WireGuard-узел.",
+      "Выберите импортированный профиль, запустите подключение и разрешите создание VPN.",
+      XRAY_COMPATIBILITY,
+    ],
+    links: [{ app: "v2rayNG", url: "https://github.com/2dust/v2rayNG/releases" }],
+  }],
+};
+
+const HAPP_GUIDE: OsGuide = {
+  apps: [{
+    name: "Happ",
+    steps: [
+      "Установите Happ для своей ОС с официальной страницы проекта.",
+      "Скопируйте весь JSON из генератора и импортируйте его в Happ как полный JSON-конфиг.",
+      "Выберите профиль и включите подключение. Если система запросит разрешение на VPN, подтвердите его.",
+      "В режиме полного JSON используются правила самого конфига, а не обычные настройки маршрутизации приложения.",
+      XRAY_COMPATIBILITY,
+    ],
+    links: [{ app: "Happ — официальные загрузки", url: "https://github.com/HappDev/happ_su" }],
+  }],
+};
+
 export const GUIDES: Record<ConfigFormat, FormatGuides> = {
+  xray: {
+    windows: { apps: [...HAPP_GUIDE.apps, ...V2RAYN_GUIDE.apps] },
+    macos: { apps: [...HAPP_GUIDE.apps, ...V2RAYN_GUIDE.apps] },
+    linux: { apps: [...HAPP_GUIDE.apps, ...V2RAYN_GUIDE.apps] },
+    android: { apps: [...HAPP_GUIDE.apps, ...V2RAYNG_GUIDE.apps] },
+    ios: HAPP_GUIDE,
+  },
   amneziawg: {
     windows: amneziaOs(AMNEZIA_DESKTOP_URL, false),
     macos: amneziaOs(AMNEZIA_DESKTOP_URL),
@@ -131,7 +182,6 @@ export const GUIDES: Record<ConfigFormat, FormatGuides> = {
             "«Профили» → «+» → «Из файла» и выберите скачанный .yaml.",
             "Нажмите на профиль, чтобы активировать его.",
             "Нажмите кнопку подключения и разрешите создание VPN.",
-            "В группах прокси выберите, что гнать через WARP, а что — напрямую.",
           ],
           links: [
             {
@@ -144,6 +194,18 @@ export const GUIDES: Record<ConfigFormat, FormatGuides> = {
     },
     ios: {
       apps: [
+        {
+          name: "Clash Mi",
+          steps: [
+            "Установите Clash Mi — бесплатный клиент, доступный в российском App Store. Работа с конфигами этого генератора проверена на iOS.",
+            "В генераторе выберите формат Clash и скачайте файл .yaml — формат AmneziaWG (.conf) для этой инструкции не подходит.",
+            "Импортируйте скачанный .yaml в Clash Mi и активируйте профиль.",
+            "Включите подключение и разрешите добавление VPN-конфигурации в iOS.",
+          ],
+          links: [
+            { app: "Clash Mi — App Store (Россия)", url: "https://apps.apple.com/ru/app/clash-mi/id6744321968" },
+          ],
+        },
         {
           name: "Stash / Shadowrocket",
           steps: [

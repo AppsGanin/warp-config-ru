@@ -19,16 +19,17 @@ export function buildXray(p: XrayParams): string {
       servers: DOH_SERVERS.map((url) => url.replace("https://", "https+local://")),
       queryStrategy: p.ipv6 ? "UseIP" : "UseIPv4",
     },
+    // Preserve relay IPs returned by DNS; sniffed domains are for routing only.
     inbounds: [
       {
         listen: "127.0.0.1", port: 10808, protocol: "socks",
         settings: { auth: "noauth", udp: true },
-        sniffing: { destOverride: ["http", "tls"], enabled: true },
+        sniffing: { destOverride: ["http", "tls"], enabled: true, routeOnly: true },
         tag: "socks-in",
       },
       {
         listen: "127.0.0.1", port: 10809, protocol: "http", settings: {},
-        sniffing: { destOverride: ["http", "tls"], enabled: true },
+        sniffing: { destOverride: ["http", "tls"], enabled: true, routeOnly: true },
         tag: "http-in",
       },
     ],

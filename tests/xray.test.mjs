@@ -81,6 +81,17 @@ test("Xray IPv4: credentials, endpoint, local proxies, noise chain and DNS route
   assert.deepEqual(c.routing.rules.map(r => r.outboundTag), ["dns-out", "warp"]);
   assert.equal(c.routing.rules[0].port, "53");
 });
+test("Xray sniffing preserves DNS relay destinations in both IP modes", () => {
+  for (const ipv6 of [false, true]) {
+    const c = JSON.parse(buildXray({ ...params, ipv6 }));
+    assert.deepEqual(c.inbounds.map(i => i.protocol), ["socks", "http"]);
+    for (const inbound of c.inbounds) {
+      assert.deepEqual(inbound.sniffing, {
+        destOverride: ["http", "tls"], enabled: true, routeOnly: true,
+      });
+    }
+  }
+});
 test("Xray intercepts TCP/UDP DNS before WARP in both IP modes", () => {
   for (const ipv6 of [false, true]) {
     const c = JSON.parse(buildXray({ ...params, ipv6 }));

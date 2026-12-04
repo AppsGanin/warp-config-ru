@@ -46,6 +46,7 @@
 - **Clash-роутинг:** один универсальный шаблон [`config/templates/clash.yaml`](config/templates/clash.yaml). Три узла Cloudflare WARP на одном IP, отличаются
   маской handshake (AmneziaWG `i1`) — переключаются вручную в клиенте. Российский сегмент
   (`GEOIP,RU`) идёт напрямую, остальное — через WARP.
+- **Xray-роутинг:** домены только из снимков [private](https://github.com/hydraponique/roscomvpn-geosite/blob/master/data/private), [category-ru](https://github.com/hydraponique/roscomvpn-geosite/blob/master/data/category-ru) и [whitelist](https://github.com/hydraponique/roscomvpn-geosite/blob/master/data/whitelist), а также локальные/частные IP идут напрямую; остальное — через WARP.
 - 🤖 **Telegram-бот** с тем же генератором — на случай, когда сайт недоступен
 - Результат открывается в модальном окне: копирование и скачивание файла
 

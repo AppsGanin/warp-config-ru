@@ -1,4 +1,5 @@
 import { DOH_SERVERS } from "@/config/dns";
+import { DIRECT_DOMAINS, PRIVATE_IPS } from "@/config/direct-domains";
 
 export interface XrayParams {
   privateKey: string;
@@ -69,12 +70,15 @@ export function buildXray(p: XrayParams): string {
         settings: {},
         tag: "dns-out",
       },
+      { protocol: "freedom", settings: {}, tag: "direct" },
     ],
     remarks: "WARP",
     routing: {
       domainStrategy: "IPIfNonMatch",
       rules: [
         { network: "tcp,udp", outboundTag: "dns-out", port: "53", type: "field" },
+        { domain: DIRECT_DOMAINS, outboundTag: "direct", type: "field" },
+        { ip: PRIVATE_IPS, outboundTag: "direct", type: "field" },
         { network: "tcp,udp", outboundTag: "warp", type: "field" },
       ],
     },

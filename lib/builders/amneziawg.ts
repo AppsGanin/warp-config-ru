@@ -6,10 +6,8 @@ const MTU = 1280;
 const WARP_PUBLIC_KEY = "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=";
 const CLIENT_IPV4 = "172.16.0.2";
 
-// Резолверы для обхода геоблока — оба провайдера сразу (geohide, затем comss);
-// у клиента это порядок опроса. IPv6-резолверов у них нет, поэтому только v4.
-// Те же значения захардкожены в config/templates/clash.yaml.
-const DNS = ["45.155.204.190", "37.230.192.51", "83.220.169.155", "212.109.195.93"];
+// IPv4-резолверы MALW DNS и Перевала используются также в config/templates/clash.yaml.
+const DNS = ["179.254.166.171", "164.5.224.81", "153.80.200.170"];
 
 // AmneziaWG 1.5 I1-маски (мимикрия под QUIC-handshake), из референсного
 // warp-config-generator. Каждая — готовая строка `I1 = <b 0x...>`; на конфиг

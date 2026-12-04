@@ -22,7 +22,7 @@ export interface ClashParams {
  * anchor, so the key, host and port each substitute once and cover all three.
  *
  * The template is v4-only by default; `ipv6` flips it to dual-stack with four
- * coordinated edits (see below). Everything else — both DNS providers, the
+ * coordinated edits (see below). Everything else — the DNS resolvers, the
  * routing — is static in the template, which is the source of truth.
  *
  * The template lives in `config/templates/`; it is force-bundled into the

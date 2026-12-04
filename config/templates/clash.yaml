@@ -31,9 +31,9 @@ dns:
   enable: true
   listen: 0.0.0.0:7874
   ipv6: false
-  default-nameserver: [45.155.204.190, 37.230.192.51, 83.220.169.155, 212.109.195.93]
-  nameserver: [45.155.204.190, 37.230.192.51, 83.220.169.155, 212.109.195.93]
-  proxy-server-nameserver: [45.155.204.190, 37.230.192.51, 83.220.169.155, 212.109.195.93]
+  default-nameserver: [179.254.166.171, 164.5.224.81, 153.80.200.170]
+  nameserver: [179.254.166.171, 164.5.224.81, 153.80.200.170]
+  proxy-server-nameserver: [179.254.166.171, 164.5.224.81, 153.80.200.170]
 
 sniffer:
   enable: true
@@ -91,10 +91,9 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
 
 rules:
-  - IP-CIDR,45.155.204.190/32,DIRECT,no-resolve
-  - IP-CIDR,37.230.192.51/32,DIRECT,no-resolve
-  - IP-CIDR,83.220.169.155/32,DIRECT,no-resolve
-  - IP-CIDR,212.109.195.93/32,DIRECT,no-resolve
+  - IP-CIDR,179.254.166.171/32,DIRECT,no-resolve
+  - IP-CIDR,164.5.224.81/32,DIRECT,no-resolve
+  - IP-CIDR,153.80.200.170/32,DIRECT,no-resolve
   - IP-CIDR,WARP_ENDPOINT/32,DIRECT,no-resolve
   - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
   - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve

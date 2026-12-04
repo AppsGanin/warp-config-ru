@@ -41,7 +41,7 @@
 ## ✨ Что внутри
 
 - **Форматы:** AmneziaWG (`.conf`, awg1.5) и Clash (`.yaml`)
-- **DNS:** в конфиг всегда кладутся оба резолвера — `dns.geohide.ru` и `dns.comss.one` (для обхода геоблока)
+- **DNS:** оба формата используют [MALW DNS](https://info.dns.malw.link/) (`179.254.166.171`, `164.5.224.81`) и [Перевал](https://pereval.top/#setup) (`153.80.200.170`)
 - **Эндпоинты (оба формата):** пул anycast-IP Cloudflare (`162.159.192.1`, `.193.1`, `.195.1`) + хостнейм `engage.cloudflareclient.com`. «Авто» пробит пул по TCP и берёт живой; порт тоже «Авто» — случайный из [`WARP_PORTS`](types.ts) или конкретный
 - **Clash-роутинг:** один универсальный шаблон [`config/templates/clash.yaml`](config/templates/clash.yaml). Три узла Cloudflare WARP на одном IP, отличаются
   маской handshake (AmneziaWG `i1`) — переключаются вручную в клиенте. Российский сегмент

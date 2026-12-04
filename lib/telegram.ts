@@ -169,11 +169,11 @@ function formatOf(p1: string): ConfigFormat {
 function captionFor(format: ConfigFormat): string {
   switch (format) {
     case "xray":
-      return "📥 <b>Импорт:</b> полный JSON-конфиг для Xray-core с поддержкой WireGuard и freedom noises. DNS идёт напрямую. SOCKS: 127.0.0.1:10808, HTTP: 127.0.0.1:10809.";
+      return "📥 <b>Импорт:</b> добавьте .json как полный пользовательский конфиг в Happ, v2rayNG или v2rayN (ядро Xray).";
     case "amneziawg":
-      return "📥 <b>Импорт:</b> откройте файл в AmneziaVPN (нужен клиент с поддержкой awg).";
+      return "📥 <b>Импорт:</b> добавьте .conf в AmneziaVPN и выберите AmneziaWG. Обычный WireGuard-клиент не подойдёт.";
     case "clash":
-      return "📥 <b>Импорт:</b> добавьте как профиль в Mihomo Party / FlClash / Nikki.";
+      return "📥 <b>Импорт:</b> добавьте .yaml как профиль в Clash Mi, Clash Verge Rev, ClashFX или Clash Meta for Android и активируйте его.";
   }
 }
 

@@ -78,8 +78,22 @@ test("Xray IPv4: credentials, endpoint, local proxies, noise chain and DNS route
   assert.match(noises[0].packet, /^[0-9a-f]+$/);
   assert.equal(noises[0].packet.length % 2, 0);
   assert.ok(noises.slice(1).every(n => n.type === "rand" && n.packet === "23-911"));
-  assert.deepEqual(c.routing.rules.map(r => r.outboundTag), ["noise-out", "warp"]);
+  assert.deepEqual(c.routing.rules.map(r => r.outboundTag), ["dns-out", "warp"]);
   assert.equal(c.routing.rules[0].port, "53");
+});
+test("Xray intercepts TCP/UDP DNS before WARP in both IP modes", () => {
+  for (const ipv6 of [false, true]) {
+    const c = JSON.parse(buildXray({ ...params, ipv6 }));
+    const rule = c.routing.rules[0];
+    assert.deepEqual(rule, { network: "tcp,udp", outboundTag: "dns-out", port: "53", type: "field" });
+    const outbound = c.outbounds.find(o => o.tag === rule.outboundTag);
+    assert.deepEqual(outbound, { protocol: "dns", settings: {}, tag: "dns-out" });
+    // No target rewrite or dialer proxy: A/AAAA go to built-in DNS, not a plaintext server.
+    assert.deepEqual(c.dns.servers, xrayDoh);
+    assert.ok(c.dns.servers.every(url => url.startsWith("https+local://")));
+    assert.deepEqual(c.routing.rules[1], { network: "tcp,udp", outboundTag: "warp", type: "field" });
+    assert.ok(c.routing.rules.every(r => c.outbounds.some(o => o.tag === r.outboundTag)));
+  }
 });
 test("Xray dual stack and repeated builds do not retain credentials", () => {
   for (const address of [params.clientIPv6, params.clientIPv6 + "/128"]) {

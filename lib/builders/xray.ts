@@ -62,12 +62,18 @@ export function buildXray(p: XrayParams): string {
         },
         tag: "noise-out",
       },
+      {
+        // Resolve intercepted A/AAAA queries with the built-in DoH resolver.
+        protocol: "dns",
+        settings: {},
+        tag: "dns-out",
+      },
     ],
     remarks: "WARP",
     routing: {
       domainStrategy: "IPIfNonMatch",
       rules: [
-        { outboundTag: "noise-out", port: "53", type: "field" },
+        { network: "tcp,udp", outboundTag: "dns-out", port: "53", type: "field" },
         { network: "tcp,udp", outboundTag: "warp", type: "field" },
       ],
     },

@@ -1,3 +1,4 @@
+import { pickMask } from "@/config/warp-mask";
 import { DOH_SERVERS } from "@/config/dns";
 import { DIRECT_DOMAINS, PRIVATE_IPS } from "@/config/direct-domains";
 
@@ -8,9 +9,6 @@ export interface XrayParams {
   port: number;
   ipv6: boolean;
 }
-
-// Noise sequence for the WARP transport; no account keys.
-const NOISE_PACKET = "ce0000000101a400004056160e0ac66b428015297d5e103316b68a89058b61bd795b8cdfd9e6f10e28626e7a4cdf5439f6f67a3b29b4a72361b99cd77343bcb2de18370bdb40b930b3720f46ac48c1833eea55caf480f801f7cbf2694c9860cb6b";
 
 /** Full Xray config: local SOCKS/HTTP proxies → WARP via freedom noises. */
 export function buildXray(p: XrayParams): string {
@@ -58,7 +56,7 @@ export function buildXray(p: XrayParams): string {
         settings: {
           domainStrategy: "AsIs",
           noises: [
-            { delay: "1-2", packet: NOISE_PACKET, type: "hex" },
+            { delay: "1-2", packet: pickMask(), type: "hex" },
             ...Array.from({ length: 8 }, () => ({ delay: "1-3", packet: "23-911", type: "rand" })),
           ],
         },

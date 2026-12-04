@@ -61,6 +61,35 @@ test("All formats use shared DNS including Clash direct routes in both IP modes"
   }
 });
 
+test("Shared three-mask picker reaches AWG/Xray; Clash retains fixed masks", async () => {
+  const { MASK_1, MASK_2, MASK_3 } = await import("../config/warp-mask.ts");
+  for (const hex of [MASK_1, MASK_2, MASK_3]) {
+    assert.match(hex, /^(?:[0-9a-f]{2})+$/);
+  }
+  assert.match(MASK_1, /^[0-9a-f]{2500}$/);
+  const { pickMask } = await import("../config/warp-mask.ts");
+  const random = Math.random;
+  try {
+    for (const [value, mask] of [[0, MASK_1], [1 / 3, MASK_2], [2 / 3, MASK_3], [0.999999, MASK_3]]) {
+      Math.random = () => value;
+      assert.equal(pickMask(), mask);
+      for (const ipv6 of [false, true]) {
+        const p = { ...params, ipv6 };
+        const noise = JSON.parse(buildXray(p)).outbounds[1].settings.noises[0];
+        assert.deepEqual(noise, { delay: "1-2", packet: mask, type: "hex" });
+        assert.ok(buildAmneziaWG(p).includes(`I1 = <b 0x${mask}>`));
+      }
+    }
+  } finally { Math.random = random; }
+  const clash = await buildClash(params);
+  assert.ok(clash.includes(`i1-alt1: &i1-alt1 <b 0x${MASK_1}>`));
+  assert.ok(clash.includes(`i1-alt2: &i1-alt2 <b 0x${MASK_3}>`));
+  assert.ok(clash.includes(`i1-alt3: &i1-alt3 <b 0x${MASK_2}>`));
+  assert.ok(!clash.includes("i2:"));
+  assert.ok(!clash.includes("i2-alt"));
+  assert.equal(new Set([MASK_1, MASK_2, MASK_3]).size, 3);
+  assert.ok(!/\bMASK_\d+(?:_I[12])?\b/.test(clash));
+});
 test("Xray IPv4: credentials, endpoint, local proxies, noise chain and DNS route", () => {
   const c = JSON.parse(buildXray(params));
   const w = c.outbounds[0];

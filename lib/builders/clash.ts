@@ -1,3 +1,4 @@
+import { MASK_1, MASK_2, MASK_3 } from "@/config/warp-mask";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { DNS_SERVERS, DOH_SERVERS } from "@/config/dns";
@@ -42,6 +43,9 @@ export async function buildClash(p: ClashParams): Promise<string> {
   // Node-level fields are indented 4 spaces; `tproxy-port:` sits at column 0 and
   // `ports:` (sniffer) has a different key, so neither is touched.
   let out = template
+    .replace("MASK_3_I1", MASK_3)
+    .replace("MASK_2_I1", MASK_2)
+    .replace("MASK_1_I1", MASK_1)
     .replace(/DOH_SERVERS/g, JSON.stringify(DOH_SERVERS))
     .replace(/DNS_SERVERS/g, JSON.stringify(DNS_SERVERS))
     .replace("  - DNS_DIRECT_RULES", DNS_SERVERS.map((ip) => `  - IP-CIDR,${ip}/32,DIRECT,no-resolve`).join("\n"))

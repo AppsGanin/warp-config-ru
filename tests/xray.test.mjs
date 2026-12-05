@@ -25,7 +25,7 @@ const { buildClash } = await import("../lib/builders/clash.ts");
 const { buildAmneziaWG } = await import("../lib/builders/amneziawg.ts");
 const { buildXray } = await import("../lib/builders/xray.ts");
 const { generateConfig } = await import("../lib/warp.ts");
-const { summarize } = await import("../lib/history.ts");
+const { summarize } = await import("../lib/config-actions.ts");
 const { handleUpdate } = await import("../lib/telegram.ts");
 const xrayDoh = DOH_SERVERS.map(url => url.replace("https://", "https+local://"));
 const params = { privateKey: Buffer.alloc(32, 1).toString("base64"), clientIPv6: "2606:4700:110::1234", host: "162.159.192.1", port: 2408, ipv6: false };

@@ -31,9 +31,7 @@
 
 ## 🪞 Зеркала
 
-Проект доступен по нескольким адресам — выбирайте любой:
 
-- 🌐 https://warp-ru.duckdns.org/
 - ▲ https://warp-ru.vercel.app/
 - 🔷 https://warp-ru.netlify.app/
 - 🤖 Telegram-бот: [@warpgenrubot](https://t.me/warpgenrubot)

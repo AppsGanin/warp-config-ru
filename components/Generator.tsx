@@ -3,7 +3,7 @@
 import { DONATE_URL } from "@/config/donate";
 import { GUIDES, OS_OPTIONS, detectOs, type OsId } from "@/config/guides";
 import type { Sponsor } from "@/config/sponsor";
-import { copyConfig, download, saveEntry } from "@/lib/history";
+import { copyConfig, download } from "@/lib/config-actions";
 import type {
   ApiResponse,
   ConfigFormat,
@@ -259,8 +259,18 @@ function SponsorBlock({
   );
 }
 
-export default function Generator({ sponsor }: { sponsor: Sponsor | null }) {
-  const [format, setFormat] = useState<ConfigFormat>("amneziawg");
+export default function Generator({
+  sponsor,
+  initialFormat = "amneziawg",
+  showFormatSwitch = true,
+}: {
+  sponsor: Sponsor | null;
+  /** Формат, выбранный по умолчанию — задаётся страницей (/clash, /xray, …). */
+  initialFormat?: ConfigFormat;
+  /** Показывать переключатель формата. На страницах форматов он не нужен. */
+  showFormatSwitch?: boolean;
+}) {
+  const [format, setFormat] = useState<ConfigFormat>(initialFormat);
   const [host, setHost] = useState<WarpHostChoice>(DEFAULT_HOST_CHOICE);
   const [port, setPort] = useState<WarpPortChoice>(DEFAULT_PORT_CHOICE);
   // v4-only по умолчанию: IPv6 без рабочего v6-пути в сети даёт подвисания.
@@ -272,7 +282,7 @@ export default function Generator({ sponsor }: { sponsor: Sponsor | null }) {
   const [copied, setCopied] = useState(false);
 
   const [os, setOs] = useState<OsId>("windows");
-  const [guideFormat, setGuideFormat] = useState<ConfigFormat>("amneziawg");
+  const [guideFormat, setGuideFormat] = useState<ConfigFormat>(initialFormat);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const guideRef = useRef<HTMLDialogElement>(null);
@@ -310,7 +320,6 @@ export default function Generator({ sponsor }: { sponsor: Sponsor | null }) {
         return;
       }
       setResult(json.data);
-      saveEntry(json.data);
       setCopied(false);
       dialogRef.current?.showModal();
       track("generate", { format, ipv6, port });
@@ -350,7 +359,9 @@ export default function Generator({ sponsor }: { sponsor: Sponsor | null }) {
         onSubmit={onSubmit}
         className="flex flex-col gap-5 rounded-2xl border border-hairline bg-surface p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_20px_44px_-26px_rgba(246,130,31,0.35)]"
       >
-        <Segmented label="Формат" value={format} options={FORMAT_OPTIONS} onChange={setFormat} />
+        {showFormatSwitch && (
+          <Segmented label="Формат" value={format} options={FORMAT_OPTIONS} onChange={setFormat} />
+        )}
 
         <Select
           label="Endpoint"

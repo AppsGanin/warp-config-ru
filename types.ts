@@ -13,7 +13,7 @@ export interface GenerateRequest {
   ipv6?: boolean;
 }
 
-/** Diagnostics surfaced in the result modal and stored in history. */
+/** Diagnostics surfaced in the result modal. */
 export interface ConfigMeta {
   format: ConfigFormat;
   /** host:port that landed in the config. */

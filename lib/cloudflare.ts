@@ -1,3 +1,6 @@
+import { WarpError } from "./errors";
+import { fetchWithRetry } from "./retry";
+
 const BASE_URL = "https://api.cloudflareclient.com/v0i1909051800";
 
 const HEADERS = {
@@ -27,15 +30,40 @@ interface WarpResponse {
   };
 }
 
+/** A Cloudflare request: retries 429 and network failures, everything else passes through. */
+async function call(url: string, init: RequestInit): Promise<Response> {
+  // Headers are merged, not replaced: activation adds Bearer on top of the shared ones.
+  const headers = new Headers(HEADERS);
+  new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+  try {
+    return await fetchWithRetry(url, { ...init, headers });
+  } catch (err) {
+    throw new WarpError("network", "Не удалось связаться с Cloudflare", { cause: err });
+  }
+}
+
+/** A non-OK Cloudflare response: 429 is the per-IP limit, anything else is a service failure. */
+function httpError(res: Response, action: string): WarpError {
+  return new WarpError(res.status === 429 ? "ratelimit" : "cloudflare", `${action}: HTTP ${res.status}`);
+}
+
+/** Parses the response body; HTML instead of JSON also counts as a service failure. */
+async function json<T>(res: Response, what: string): Promise<T> {
+  try {
+    return (await res.json()) as T;
+  } catch (err) {
+    throw new WarpError("cloudflare", `Некорректный ответ ${what}`, { cause: err });
+  }
+}
+
 /**
  * Registers a fresh WireGuard public key with the Cloudflare WARP API and
  * enables WARP, returning the peer key and assigned client addresses needed to
  * build a working config.
  */
 export async function registerWarp(publicKey: string): Promise<WarpRegistration> {
-  const reg = await fetch(`${BASE_URL}/reg`, {
+  const reg = await call(`${BASE_URL}/reg`, {
     method: "POST",
-    headers: HEADERS,
     body: JSON.stringify({
       install_id: "",
       tos: new Date().toISOString(),
@@ -44,27 +72,25 @@ export async function registerWarp(publicKey: string): Promise<WarpRegistration>
       type: "ios",
       locale: "en_US",
     }),
-    signal: AbortSignal.timeout(15_000),
   });
-  if (!reg.ok) throw new Error(`Регистрация не удалась: HTTP ${reg.status}`);
+  if (!reg.ok) throw httpError(reg, "Регистрация не удалась");
 
-  const regData = (await reg.json()) as RegResponse;
+  const regData = await json<RegResponse>(reg, "регистрации");
   const id = regData.result?.id;
   const token = regData.result?.token;
-  if (!id || !token) throw new Error("Некорректный ответ регистрации Cloudflare");
+  if (!id || !token) throw new WarpError("cloudflare", "Некорректный ответ регистрации Cloudflare");
 
-  const warp = await fetch(`${BASE_URL}/reg/${id}`, {
+  const warp = await call(`${BASE_URL}/reg/${id}`, {
     method: "PATCH",
     headers: { ...HEADERS, Authorization: `Bearer ${token}` },
     body: JSON.stringify({ warp_enabled: true }),
-    signal: AbortSignal.timeout(15_000),
   });
-  if (!warp.ok) throw new Error(`Активация WARP не удалась: HTTP ${warp.status}`);
+  if (!warp.ok) throw httpError(warp, "Активация WARP не удалась");
 
-  const warpData = (await warp.json()) as WarpResponse;
+  const warpData = await json<WarpResponse>(warp, "конфигурации WARP");
   const clientIPv6 = warpData.result?.config?.interface?.addresses?.v6;
   if (!clientIPv6) {
-    throw new Error("Некорректный ответ конфигурации WARP");
+    throw new WarpError("cloudflare", "Некорректный ответ конфигурации WARP");
   }
 
   return { clientIPv6 };

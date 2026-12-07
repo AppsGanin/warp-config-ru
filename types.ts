@@ -5,9 +5,9 @@ export type { WarpHost, WarpHostChoice, WarpPort, WarpPortChoice } from "@/confi
 
 export interface GenerateRequest {
   format: ConfigFormat;
-  /** Конкретный хост или «auto» (случайный IP из пула). */
+  /** A concrete host or "auto" (random IP from the pool). */
   host?: WarpHostChoice;
-  /** Конкретный порт или «auto» (случайный из пула). */
+  /** A concrete port or "auto" (random from the pool). */
   port?: WarpPortChoice;
   /** Include IPv6. Default off (v4-only); opt in on the site. */
   ipv6?: boolean;
@@ -28,6 +28,12 @@ export interface GenerateResult {
   meta: ConfigMeta;
 }
 
+/**
+ * Generation error code. The client uses it to pick the user-facing text, and
+ * analytics uses it as the `reason` value in the generate_error event.
+ */
+export type ApiErrorCode = "ratelimit" | "cloudflare" | "network" | "config" | "internal";
+
 export type ApiResponse =
   | { success: true; data: GenerateResult }
-  | { success: false; error: string };
+  | { success: false; error: string; code?: ApiErrorCode };

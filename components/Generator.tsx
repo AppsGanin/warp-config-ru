@@ -4,6 +4,7 @@ import { DONATE_URL } from "@/config/donate";
 import { GUIDES, OS_OPTIONS, detectOs, type OsId } from "@/config/guides";
 import type { Sponsor } from "@/config/sponsor";
 import { copyConfig, download } from "@/lib/config-actions";
+import { errorText } from "@/lib/error-text";
 import type {
   ApiResponse,
   ConfigFormat,
@@ -23,7 +24,7 @@ const FORMAT_OPTIONS: readonly { value: ConfigFormat; label: string }[] = [
   { value: "xray", label: "Xray" },
 ];
 
-/** Полное имя формата для заголовков и сводки. */
+/** Full format name for headings and the summary. */
 function formatLabel(format: ConfigFormat): string {
   switch (format) {
     case "amneziawg":
@@ -162,8 +163,8 @@ function Toggle({
 }
 
 /**
- * Сводка по конфигу. Формат не показываем: его юзер только что выбрал сам, и он
- * же в имени файла. Оба формата резолвят эндпоинт/порт и знают про IPv6.
+ * Config summary. The format is not shown: the user just picked it and it is in
+ * the file name too. Both formats resolve the endpoint/port and know about IPv6.
  */
 function Diagnostics({ meta }: { meta: ConfigMeta }) {
   const rows: [string, string][] = [];
@@ -265,15 +266,15 @@ export default function Generator({
   showFormatSwitch = true,
 }: {
   sponsor: Sponsor | null;
-  /** Формат, выбранный по умолчанию — задаётся страницей (/clash, /xray, …). */
+  /** Format selected by default — set by the page (/clash, /xray, …). */
   initialFormat?: ConfigFormat;
-  /** Показывать переключатель формата. На страницах форматов он не нужен. */
+  /** Whether to show the format switch. Format pages do not need it. */
   showFormatSwitch?: boolean;
 }) {
   const [format, setFormat] = useState<ConfigFormat>(initialFormat);
   const [host, setHost] = useState<WarpHostChoice>(DEFAULT_HOST_CHOICE);
   const [port, setPort] = useState<WarpPortChoice>(DEFAULT_PORT_CHOICE);
-  // v4-only по умолчанию: IPv6 без рабочего v6-пути в сети даёт подвисания.
+  // v4-only by default: IPv6 without a working v6 path in the network causes hangs.
   const [ipv6, setIpv6] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -287,7 +288,7 @@ export default function Generator({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const guideRef = useRef<HTMLDialogElement>(null);
 
-  // Подставляем вкладку под ОС пользователя (только на клиенте, чтобы не ломать гидрацию).
+  // Preselect the tab matching the user's OS (client-side only, to keep hydration intact).
   useEffect(() => setOs(detectOs()), []);
 
   function openGuide(f: ConfigFormat) {
@@ -315,8 +316,8 @@ export default function Generator({
       });
       const json = (await res.json()) as ApiResponse;
       if (!json.success) {
-        setError(json.error);
-        track("generate_error", { format, reason: "api", message: json.error });
+        setError(errorText(json.code, json.error));
+        track("generate_error", { format, reason: json.code ?? "api", message: json.error });
         return;
       }
       setResult(json.data);
@@ -324,8 +325,10 @@ export default function Generator({
       dialogRef.current?.showModal();
       track("generate", { format, ipv6, port });
     } catch {
+      // Reached when the call to our API breaks or the response is not JSON (an HTML
+      // 502/504 from the platform) — this is a separate code, not the server's `network`.
       setError("Не удалось связаться с сервером. Попробуйте ещё раз.");
-      track("generate_error", { format, reason: "network" });
+      track("generate_error", { format, reason: "client_network" });
     } finally {
       setLoading(false);
     }
@@ -469,9 +472,9 @@ export default function Generator({
 
             <Diagnostics meta={result.meta} />
 
-            {/* Превью прячем на узких и низких экранах: там от <pre> остаётся
-                полоска в пару строк, в которой всё равно ничего не разобрать, —
-                а «Копировать» и «Скачать» работают и без него. */}
+            {/* The preview is hidden on narrow and short screens: the <pre> shrinks to a
+                couple of lines that show nothing readable anyway, while the Copy
+                and Download buttons work without it. */}
             <div className="overflow-hidden rounded-xl border border-hairline bg-canvas max-sm:hidden [@media(max-height:600px)]:hidden">
               <div className="flex items-center gap-2 border-b border-hairline px-4 py-3" aria-hidden="true">
                 <span className="h-3 w-3 rounded-full bg-term-red" />

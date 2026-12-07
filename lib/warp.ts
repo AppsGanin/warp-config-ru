@@ -2,19 +2,32 @@ import type { GenerateRequest, GenerateResult } from "@/types";
 import { WARP_IP_POOL, WARP_PORTS } from "@/config/endpoints";
 import { generateKeyPair } from "./crypto";
 import { registerWarp } from "./cloudflare";
+import { WarpError } from "./errors";
 import { buildAmneziaWG } from "./builders/amneziawg";
 import { buildClash } from "./builders/clash";
 import { buildXray } from "./builders/xray";
 
-// «Авто» — просто случайный выбор; разброс размазывает риск (режут один IP или
-// порт — следующая генерация выдаст другой).
+// "auto" is just a random pick; spreading out dilutes the risk (when one IP or
+// port is blocked, the next generation yields another).
 const pick = <T,>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)];
 
 /**
  * Full pipeline: generate keys -> register with Cloudflare WARP -> pick an
  * endpoint -> build the config in the requested format.
+ *
+ * Any failure collapses into a WarpError with a code: the code sets the
+ * user-facing text, the HTTP status and the `reason` in analytics.
  */
 export async function generateConfig(req: GenerateRequest): Promise<GenerateResult> {
+  try {
+    return await buildConfig(req);
+  } catch (err) {
+    if (err instanceof WarpError) throw err;
+    throw new WarpError("config", err instanceof Error ? err.message : "Не получилось собрать конфиг", { cause: err });
+  }
+}
+
+async function buildConfig(req: GenerateRequest): Promise<GenerateResult> {
   const keyPair = generateKeyPair();
   const reg = await registerWarp(keyPair.publicKey);
 
@@ -24,7 +37,7 @@ export async function generateConfig(req: GenerateRequest): Promise<GenerateResu
   // happy-eyeballs stalls. The user can opt in on the site.
   const ipv6 = req.ipv6 ?? false;
 
-  // Билдеры принимают одинаковую форму — различается выходной формат.
+  // The builders take the same shape — only the output format differs.
   const params = { privateKey: keyPair.privateKey, clientIPv6: reg.clientIPv6, host, port, ipv6 };
 
   let config: string;

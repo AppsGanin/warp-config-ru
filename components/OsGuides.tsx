@@ -11,7 +11,7 @@ export function OsGuides({ format }: { format: ConfigFormat }) {
   return (
     <div className="flex flex-col gap-2">
       {OS_OPTIONS.map((os) => {
-        const { apps } = guides[os.id];
+        const apps = guides[os.id];
         return (
           <details
             key={os.id}

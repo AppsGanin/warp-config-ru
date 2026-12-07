@@ -169,7 +169,7 @@ function formatOf(p1: string): ConfigFormat {
 function captionFor(format: ConfigFormat): string {
   switch (format) {
     case "xray":
-      return "📥 <b>Импорт:</b> добавьте .json как полный пользовательский конфиг в Happ, v2rayNG или v2rayN (ядро Xray).";
+      return "📥 <b>Импорт:</b> добавьте .json целиком в Happ, v2rayN, Throne или v2rayNG (ядро Xray).";
     case "amneziawg":
       return "📥 <b>Импорт:</b> добавьте .conf в AmneziaVPN и выберите AmneziaWG. Обычный WireGuard-клиент не подойдёт.";
     case "clash":

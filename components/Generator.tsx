@@ -197,12 +197,12 @@ function ConnectGuide({
   os: OsId;
   onOsChange: (os: OsId) => void;
 }) {
-  const g = GUIDES[format][os];
-  const multi = g.apps.length > 1;
+  const apps = GUIDES[format][os];
+  const multi = apps.length > 1;
   return (
     <div className="flex flex-col gap-4">
       <Segmented label="Устройство" value={os} options={OS_TAB_OPTIONS} onChange={onOsChange} />
-      {g.apps.map((app, ai) => (
+      {apps.map((app, ai) => (
         <section key={app.name} className={ai > 0 ? "border-t border-hairline pt-4" : ""}>
           {multi && (
             <h4 className="mb-2 text-[13px] font-bold uppercase tracking-wide text-brand">

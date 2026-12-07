@@ -3,8 +3,8 @@ import { NAV_LINKS, SITE_NAME } from "@/config/site";
 import { SiteFooter } from "@/components/SiteFooter";
 
 /**
- * Каркас страниц: общая ширина, фон, шапка с навигацией и подвал с
- * переключателем темы. Контентные страницы добавляют хлебные крошки.
+ * Page shell: shared width, background, header with navigation and a footer with
+ * the theme switch. Content pages add breadcrumbs.
  */
 export function PageShell({
   children,

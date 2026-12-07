@@ -1,12 +1,12 @@
 /**
- * Канонический адрес сайта.
+ * Canonical site address.
  *
- * Next подставляет localhost в canonical, og:url, og:image и sitemap, если
- * адреса нет, поэтому берём первый известный:
- * 1. VERCEL_PROJECT_PRODUCTION_URL — продакшн-домен Vercel (без протокола);
- * 2. URL — основной адрес сайта на Netlify;
- * 3. NEXT_PUBLIC_SITE_URL — ручное переопределение (свой домен, превью);
- * 4. localhost — только когда не задана ни одна переменная, то есть next dev.
+ * Next injects localhost into canonical, og:url, og:image and sitemap when the
+ * address is missing, so we take the first known one:
+ * 1. VERCEL_PROJECT_PRODUCTION_URL — the Vercel production domain (no protocol);
+ * 2. URL — the main site address on Netlify;
+ * 3. NEXT_PUBLIC_SITE_URL — manual override (own domain, previews);
+ * 4. localhost — only when no variable is set, that is next dev.
  */
 function withProtocol(value: string): string {
   const url = value.trim().replace(/\/+$/, "");
@@ -21,8 +21,8 @@ export const SITE_URL = withProtocol(
 );
 
 /**
- * Резервное зеркало (Netlify) закрыто от индексации, чтобы не конкурировать
- * с основным доменом в выдаче.
+ * The backup mirror (Netlify) is excluded from indexing so it does not compete
+ * with the main domain in search results.
  */
 export function isMirrorSite(): boolean {
   return Boolean(process.env.URL) && !process.env.VERCEL;

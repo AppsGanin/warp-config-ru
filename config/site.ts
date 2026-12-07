@@ -1,11 +1,11 @@
-/** Общие настройки сайта: бренд, описания, внешние ссылки. */
+/** General site settings: brand, descriptions, external links. */
 
 export const SITE_NAME = "WARP Config RU";
 
 export const SITE_DESCRIPTION =
   "Бесплатный VPN на Cloudflare WARP без регистрации и подписки: конфиги AmneziaWG, Clash и Xray за пару секунд плюс инструкция для всех ОС.";
 
-/** Ключевые запросы, под которые размечена главная и страницы форматов. */
+/** Target queries the home page and format pages are marked up for. */
 export const SITE_KEYWORDS = [
   "warp конфиг",
   "cloudflare warp конфиг",
@@ -24,7 +24,7 @@ export const SITE_KEYWORDS = [
 export const GITHUB_URL = "https://github.com/AppsGanin/warp-config-ru";
 export const TELEGRAM_URL = "https://t.me/warpgenrubot";
 
-/** Навигация по контентным страницам — используется в шапке и подвале. */
+/** Navigation over content pages — used in the header and the footer. */
 export const NAV_LINKS: readonly { href: string; label: string }[] = [
   { href: "/amneziawg", label: "AmneziaWG" },
   { href: "/clash", label: "Clash" },

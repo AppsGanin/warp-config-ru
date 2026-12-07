@@ -1,43 +1,43 @@
 import type { ConfigFormat } from "@/types";
 
 export interface FaqItem {
-  /** Вопрос. */
+  /** Question. */
   q: string;
-  /** Ответ: 1–3 предложения. */
+  /** Answer: 1–3 sentences. */
   a: string;
 }
 
 export interface ContentSection {
-  /** Заголовок раздела (h2). Без точки в конце. */
+  /** Section heading (h2). No trailing period. */
   heading: string;
-  /** Абзацы раздела. */
+  /** Section paragraphs. */
   paragraphs: string[];
-  /** Необязательный маркированный список после абзацев. */
+  /** Optional bulleted list after the paragraphs. */
   bullets?: string[];
 }
 
 export interface FormatPage {
-  /** Тот же slug, что в URL: /amneziawg, /clash, /xray. */
+  /** Same slug as in the URL: /amneziawg, /clash, /xray. */
   slug: "amneziawg" | "clash" | "xray";
-  /** Короткое имя: "AmneziaWG" | "Clash" | "Xray". */
+  /** Short name: "AmneziaWG" | "Clash" | "Xray". */
   label: string;
-  /** <title> страницы: до 60 символов, с ключевым запросом и без бренда (бренд добавит шаблон). */
+  /** Page <title>: up to 60 characters, with the target query and no brand (the template adds the brand). */
   metaTitle: string;
-  /** meta description: 130–160 символов, с конкретикой. */
+  /** meta description: 130–160 characters, specific. */
   metaDescription: string;
-  /** H1: один, до 65 символов, с ключевым запросом. */
+  /** H1: a single one, up to 65 characters, with the target query. */
   h1: string;
-  /** Лид под H1: 35–60 слов, объясняет что это и зачем. */
+  /** Lead under the H1: 35–60 words, explains what this is and why. */
   lead: string;
-  /** 3–4 раздела. */
+  /** 3–4 sections. */
   sections: ContentSection[];
-  /** 4–5 вопросов по формату. */
+  /** 4–5 questions per format. */
   faq: FaqItem[];
 }
 
 export interface CommonFaqItem extends FaqItem {}
 
-/** Страницы форматов, ключ — ConfigFormat. */
+/** Format pages, keyed by ConfigFormat. */
 export const FORMAT_PAGES: Record<ConfigFormat, FormatPage> = {
   amneziawg: {
     slug: "amneziawg",
@@ -248,7 +248,7 @@ export const FORMAT_PAGES: Record<ConfigFormat, FormatPage> = {
   },
 };
 
-/** Общие вопросы для /faq и главной. */
+/** Shared questions for /faq and the home page. */
 export const COMMON_FAQ: CommonFaqItem[] = [
   {
     q: "Генератор бесплатный?",
@@ -300,13 +300,13 @@ export const COMMON_FAQ: CommonFaqItem[] = [
   },
 ];
 
-/** Вводный текст для страницы /faq (2 абзаца). */
+/** Intro copy for the /faq page (2 paragraphs). */
 export const FAQ_INTRO: string[] = [
   "Здесь собраны вопросы, которые чаще всего задают по генератору WARP и по форматам конфигов. Ответы описывают только то, что важно на практике: как создаётся ключ и что попадает в файл.",
   "У каждого формата есть отдельная страница: AmneziaWG, Clash и Xray. Если нужен конкретный шаг в клиенте, смотрите инструкцию в модальном окне рядом с результатом генерации.",
 ];
 
-/** Секции главной про бесплатный VPN (раньше были отдельной страницей). */
+/** Home page sections about the free VPN (they used to be a separate page). */
 export const HOME_SECTIONS: ContentSection[] = [
   {
     heading: "Почему бесплатный VPN обычно не бесплатный",

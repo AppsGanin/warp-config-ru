@@ -9,7 +9,7 @@ import { FORMAT_PAGES, type FormatPage } from "@/config/seo-content";
 import type { ConfigFormat } from "@/types";
 import { SITE_URL } from "@/lib/site-url";
 
-/** Порядок и подписи для перелинковки между форматами. */
+/** Order and labels for cross-linking between formats. */
 const OTHER_FORMATS: { format: ConfigFormat; slug: string; label: string }[] = [
   { format: "amneziawg", slug: "amneziawg", label: "AmneziaWG" },
   { format: "clash", slug: "clash", label: "Clash" },
@@ -23,8 +23,8 @@ const HOW_TO_STEPS = [
 ];
 
 /**
- * Страница одного формата: генератор с предвыбранным форматом, текст, инст-
- * рукции по ОС, FAQ и разметка schema.org.
+ * A single-format page: the generator with the format preselected, the copy,
+ * per-OS instructions, FAQ and schema.org markup.
  */
 export function FormatLanding({ page, format }: { page: FormatPage; format: ConfigFormat }) {
   const sponsor = isSponsorEnabled() ? SPONSOR : null;
@@ -77,8 +77,8 @@ export function FormatLanding({ page, format }: { page: FormatPage; format: Conf
         <p className="m-0 text-pretty text-[15.5px] leading-relaxed text-body">{page.lead}</p>
       </header>
 
-      {/* Обёртка-блок: иначе корневые узлы генератора становятся flex-элементами
-          колонки PageShell (gap-8) и между ними появляются лишние отступы. */}
+      {/* Wrapper block: otherwise the generator's root nodes become flex items of
+          the PageShell column (gap-8) and extra spacing appears between them. */}
       <div>
         <Generator sponsor={sponsor} initialFormat={format} showFormatSwitch={false} />
       </div>

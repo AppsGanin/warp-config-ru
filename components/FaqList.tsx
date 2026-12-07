@@ -1,6 +1,6 @@
 /**
- * Вопросы и ответы на нативных <details> — без JS, поэтому текст есть в HTML
- * и индексируется. Тот же набор используется для разметки FAQPage.
+ * Q&A on native <details> — no JS needed, so the text is present in the HTML
+ * and gets indexed. The same list feeds the FAQPage structured data.
  */
 export interface FaqEntry {
   q: string;

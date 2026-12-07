@@ -1,27 +1,27 @@
-// Единый источник правды для рекламного / спонсорского блока.
+// Single source of truth for the ad / sponsor block.
 //
-// По умолчанию ВЫКЛЮЧЕН. Включить можно двумя способами:
-//   1. env-переменной  SPONSOR_ENABLED=1  (без пересборки логики — удобно на Vercel/Netlify);
-//   2. поменять DEFAULT_ENABLED на true ниже.
+// OFF by default. It can be enabled in two ways:
+//   1. via the SPONSOR_ENABLED=1 env variable (no logic rebuild — handy on Vercel/Netlify);
+//   2. by flipping DEFAULT_ENABLED to true below.
 //
-// Текст и ссылку правьте здесь — блок подхватится и на сайте (модалка результата),
-// и в Telegram-боте (подпись к файлу с конфигом).
+// Edit the copy and the link here — the block is picked up both by the site (result
+// modal) and by the Telegram bot (caption of the config file).
 
 export interface Sponsor {
-  /** Короткий заголовок над предложением. */
+  /** Short heading above the offer. */
   title: string;
-  /** Текст предложения. */
+  /** Offer copy. */
   text: string;
-  /** Подпись на кнопке / ссылке. */
+  /** Label on the button / link. */
   cta: string;
-  /** Куда ведёт ссылка (партнёрская / реф-ссылка). */
+  /** Where the link points (affiliate / referral link). */
   url: string;
 }
 
 const DEFAULT_ENABLED = true;
 
-// Заглушка-плейсхолдер: пока нет рекламодателя — приглашаем разместиться.
-// Замените на реальный оффер, когда подключите партнёрку.
+// Placeholder: there is no advertiser yet, so we invite one to take the spot.
+// Replace it with a real offer once an affiliate deal is in place.
 export const SPONSOR: Sponsor = {
   title: "Реклама",
   text: "Хотите здесь рекламу? Напишите — место свободно.",
@@ -30,8 +30,8 @@ export const SPONSOR: Sponsor = {
 };
 
 /**
- * Включён ли спонсорский блок.
- * env SPONSOR_ENABLED имеет приоритет; "1" / "true" → вкл, "0" / "false" → выкл.
+ * Whether the sponsor block is on.
+ * The SPONSOR_ENABLED env wins; "1" / "true" → on, "0" / "false" → off.
  */
 export function isSponsorEnabled(): boolean {
   const env = process.env.SPONSOR_ENABLED;

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site-url";
 
-/** Контентные страницы сайта. Порядок — от главной к вложенным. */
+/** Content pages of the site. Ordered from the home page to nested ones. */
 const PAGES: readonly { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
   { path: "/amneziawg", priority: 0.9 },

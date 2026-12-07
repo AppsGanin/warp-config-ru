@@ -1,6 +1,6 @@
 import type { ConfigFormat } from "@/types";
 
-/** Операционные системы, под которые есть инструкция подключения. */
+/** Operating systems that have connection instructions. */
 export type OsId = "windows" | "macos" | "linux" | "android" | "ios";
 
 export const OS_OPTIONS: readonly { id: OsId; label: string }[] = [
@@ -16,7 +16,7 @@ export interface DownloadLink {
   url: string;
 }
 
-/** Инструкция под конкретный клиент: свои шаги и свои ссылки на скачивание. */
+/** Instructions for one client: its own steps and its own download links. */
 export interface AppGuide {
   name: string;
   steps: string[];
@@ -30,9 +30,9 @@ export interface OsGuide {
 export type FormatGuides = Record<OsId, OsGuide>;
 
 // ── AmneziaWG ────────────────────────────────────────────────────────────────
-// AmneziaVPN — основной клиент с поддержкой awg-обфускации; Incy — альтернатива
-// (proxy-клиент, у которого awg заявлен на уровне протокола). Ссылки на загрузку
-// различаются по платформам, шаги внутри клиента одинаковые.
+// AmneziaVPN is the primary client with awg obfuscation support; Incy is the
+// alternative (a proxy client that lists awg at the protocol level). Download links
+// differ per platform, the steps inside the client are the same.
 const AMNEZIA_STEPS = [
   "Установите AmneziaVPN — обычные WireGuard-клиенты не поддерживают awg-обфускацию.",
   "Откройте приложение → «+» → «У меня есть данные для подключения».",
@@ -40,7 +40,7 @@ const AMNEZIA_STEPS = [
   "Выберите протокол AmneziaWG и нажмите «Подключиться».",
 ];
 
-// Incy официально не документирует импорт awg-.conf — шаги ориентировочные.
+// Incy does not officially document importing an awg .conf — the steps are approximate.
 const INCY_STEPS = [
   "Установите Incy — proxy-клиент с поддержкой WireGuard/AmneziaWG.",
   "Откройте приложение → «+» (добавить конфигурацию).",
@@ -50,7 +50,7 @@ const INCY_STEPS = [
 
 const INCY_LINK: DownloadLink = { app: "Incy", url: "https://incy.cc/" };
 
-// Incy доступен не везде (нет на Windows и Linux) — добавляем только там, где есть.
+// Incy is not available everywhere (no Windows or Linux builds) — add it only where it exists.
 function amneziaOs(amneziaVpnUrl: string, withIncy = true): OsGuide {
   const apps: AppGuide[] = [
     { name: "AmneziaVPN", steps: AMNEZIA_STEPS, links: [{ app: "AmneziaVPN", url: amneziaVpnUrl }] },
@@ -62,9 +62,9 @@ function amneziaOs(amneziaVpnUrl: string, withIncy = true): OsGuide {
 const AMNEZIA_DESKTOP_URL = "https://amnezia.org/ru/downloads";
 
 // ── Clash / Mihomo ───────────────────────────────────────────────────────────
-// Единый .yaml работает на любом mihomo-клиенте: роутинг разложен по группам
-// (AI, YouTube, Игры, Мессенджеры…) — что гнать через WARP, пользователь
-// выбирает тумблерами прямо в клиенте.
+// A single .yaml works on any mihomo client: routing is spread across groups
+// (AI, YouTube, Games, Messengers…) — the user picks what goes through WARP
+// with toggles right in the client.
 const CLASH_VERGE_STEPS = [
   "Установите Clash Verge Rev и запустите.",
   "«Профили» → «Импорт» → выберите скачанный .yaml (или вставьте ссылку).",
@@ -74,7 +74,7 @@ const CLASH_VERGE_STEPS = [
 ];
 const CLASH_VERGE_URL = "https://github.com/clash-verge-rev/clash-verge-rev/releases";
 
-// Полный JSON требует импорта без преобразования в отдельный proxy-узел.
+// The full JSON must be imported without conversion into a separate proxy node.
 const XRAY_COMPATIBILITY = "Нужна актуальная версия Xray с поддержкой WireGuard и freedom noises. Поддержка полного JSON подтверждена, но конфиг этого генератора в клиенте ещё не проверен.";
 
 const V2RAYN_GUIDE: OsGuide = {
@@ -225,7 +225,7 @@ export const GUIDES: Record<ConfigFormat, FormatGuides> = {
   },
 };
 
-/** Определяет ОС пользователя для дефолтной вкладки в инструкции. */
+/** Detects the user's OS for the default tab in the instructions. */
 export function detectOs(): OsId {
   if (typeof navigator === "undefined") return "windows";
   const ua = navigator.userAgent;

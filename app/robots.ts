@@ -9,12 +9,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // Генератор — POST-only API, индексировать там нечего.
+        // The generator is a POST-only API, there is nothing to index there.
         disallow: ["/api/"],
       },
     ],
-    // Карту сайта отдаёт только основной домен: резервное зеркало закрыто
-    // от индексации через meta robots и не должно подсказывать краулеру URL.
+    // Only the main domain serves the sitemap: the backup mirror is excluded
+    // from indexing via meta robots and must not hint its URL to crawlers.
     sitemap: mirror ? undefined : new URL("/sitemap.xml", SITE_URL).toString(),
     host: SITE_URL,
   };

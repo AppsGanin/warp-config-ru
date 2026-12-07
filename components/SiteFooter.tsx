@@ -4,9 +4,9 @@ import { DONATE_URL } from "@/config/donate";
 import { GITHUB_URL, NAV_LINKS, TELEGRAM_URL } from "@/config/site";
 
 /**
- * Общий подвал: перелинковка контентных страниц (внутренние ссылки по всем
- * страницам), донат, внешние профили и переключатель темы — он нужен на любой
- * странице, поэтому живёт здесь, а не в шапке.
+ * Shared footer: cross-links between content pages (internal links on every
+ * page), donate, external profiles and the theme switch — it is needed on every
+ * page, hence it lives here rather than in the header.
  */
 export function SiteFooter() {
   return (

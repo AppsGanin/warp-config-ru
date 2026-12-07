@@ -47,8 +47,8 @@ export const metadata: Metadata = (() => {
       title: DEFAULT_TITLE,
       description: SITE_DESCRIPTION,
     },
-    // Резервное зеркало (Netlify) не индексируется: единственный адрес в выдаче —
-    // основной домен на Vercel.
+    // The backup mirror (Netlify) is not indexed: the only address in search
+    // results is the main domain on Vercel.
     robots: {
       index: !isMirrorSite(),
       follow: true,
@@ -75,7 +75,7 @@ export const viewport: Viewport = {
   ],
 };
 
-/** Глобальная разметка WebSite; страницы форматов и FAQ добавляют свои блоки. */
+/** Site-wide WebSite markup; format pages and FAQ add their own blocks. */
 function SiteJsonLd() {
   const data = {
     "@context": "https://schema.org",
@@ -90,7 +90,7 @@ function SiteJsonLd() {
   return (
     <script
       type="application/ld+json"
-      // Строка собирается из констант, пользовательских данных здесь нет.
+      // The string is built from constants; there is no user input here.
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
     />
   );
@@ -112,7 +112,7 @@ export default function RootLayout({
       </head>
       <body>
         {children}
-        {/* GA4 работает на любом хостинге; включается только при заданном NEXT_PUBLIC_GA_ID. */}
+        {/* GA4 works on any host; enabled only when NEXT_PUBLIC_GA_ID is set. */}
         {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
       </body>
     </html>

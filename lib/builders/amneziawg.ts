@@ -3,8 +3,8 @@ import { DNS_SERVERS } from "@/config/dns";
 
 const MTU = 1280;
 
-// Константы WARP, одинаковые для всех регистраций: глобальный публичный ключ
-// пира Cloudflare и адрес интерфейса. Те же значения захардкожены в
+// WARP constants that are the same for every registration: the Cloudflare peer's
+// global public key and the interface address. The same values are hardcoded in
 // config/templates/clash.yaml.
 const WARP_PUBLIC_KEY = "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=";
 const CLIENT_IPV4 = "172.16.0.2";

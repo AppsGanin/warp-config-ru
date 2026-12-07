@@ -2,8 +2,8 @@ import { GUIDES, OS_OPTIONS } from "@/config/guides";
 import type { ConfigFormat } from "@/types";
 
 /**
- * Инструкции по подключению для всех ОС — нативные <details>, поэтому текст
- * попадает в HTML. Это же содержимое открывается в модалке генератора.
+ * Connection instructions for every OS — native <details>, so the text ends up in
+ * the HTML. The same content opens in the generator's modal.
  */
 export function OsGuides({ format }: { format: ConfigFormat }) {
   const guides = GUIDES[format];

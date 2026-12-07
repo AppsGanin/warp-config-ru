@@ -3,15 +3,15 @@ import { SITE_NAME } from "@/config/site";
 import type { FormatPage } from "@/config/seo-content";
 
 /**
- * Общая OG-картинка (app/opengraph-image.png, 1200×630).
- * Задаём её явно: если страница переопределяет openGraph, автоматически
- * подставленное изображение не наследуется.
+ * Shared OG image (app/opengraph-image.png, 1200×630).
+ * Set explicitly: when a page overrides openGraph, the automatically injected
+ * image is not inherited.
  */
 const OG_IMAGE = { url: "/opengraph-image.png", width: 1200, height: 630 };
 
 /**
- * Метаданные контентной страницы: заголовок по шаблону из layout, свой
- * canonical, полный набор OpenGraph и Twitter Card.
+ * Metadata of a content page: title from the layout template, its own
+ * canonical, the full OpenGraph set and the Twitter Card.
  */
 export function pageMetadata({
   title,
@@ -21,7 +21,7 @@ export function pageMetadata({
 }: {
   title: string;
   description: string;
-  /** Путь относительно корня, он же canonical. */
+  /** Path relative to the root, also the canonical. */
   path: string;
   imageAlt: string;
 }): Metadata {
@@ -49,7 +49,7 @@ export function pageMetadata({
   };
 }
 
-/** Метаданные страницы формата: /amneziawg, /clash, /xray. */
+/** Metadata of a format page: /amneziawg, /clash, /xray. */
 export function formatMetadata(page: FormatPage): Metadata {
   return pageMetadata({
     title: page.metaTitle,

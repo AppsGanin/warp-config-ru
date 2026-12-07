@@ -11,7 +11,7 @@ import { WARP_HOSTS, WARP_PORTS } from "@/config/endpoints";
 import { SITE_URL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  // Заголовок главной берётся из шаблона в layout; здесь только канонический адрес.
+  // The home page title comes from the layout template; only the canonical URL is set here.
   alternates: { canonical: "/" },
   description: SITE_DESCRIPTION,
 };

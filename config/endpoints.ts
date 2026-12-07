@@ -1,13 +1,13 @@
 /** UDP ports Cloudflare WARP is known to accept. */
 export const WARP_PORTS = [4500, 2408, 500, 1701] as const;
 export type WarpPort = (typeof WARP_PORTS)[number];
-/** Выбор порта: конкретный или «Авто» — случайный из WARP_PORTS. */
+/** Port choice: a concrete one or "auto" — random from WARP_PORTS. */
 export type WarpPortChoice = WarpPort | "auto";
 export const DEFAULT_PORT_CHOICE: WarpPortChoice = "auto";
 
 /**
- * Эндпоинты WARP: официальный хостнейм + anycast-IP из разных /24 — если один
- * диапазон режут у провайдера, работают другие. «Авто» выбирает случайный IP из пула.
+ * WARP endpoints: the official hostname plus anycast IPs from different /24s — if a
+ * provider blocks one range, the others keep working. "auto" picks a random IP from the pool.
  */
 export const WARP_HOSTS = [
   "engage.cloudflareclient.com",
@@ -21,5 +21,5 @@ export type WarpHost = (typeof WARP_HOSTS)[number];
 export type WarpHostChoice = WarpHost | "auto";
 export const DEFAULT_HOST_CHOICE: WarpHostChoice = "auto";
 
-/** В режиме «Авто» выбираем только IP, без хостнейма. */
+/** In "auto" mode we pick an IP only, without the hostname. */
 export const WARP_IP_POOL = WARP_HOSTS.filter((host) => /^[\d.]+$/.test(host));

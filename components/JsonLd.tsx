@@ -1,9 +1,9 @@
-/** Вставка структурированных данных schema.org. */
+/** Inserts schema.org structured data. */
 export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
   return (
     <script
       type="application/ld+json"
-      // Данные собираются из констант проекта, пользовательского ввода здесь нет.
+      // The data is built from project constants; there is no user input here.
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
     />
   );

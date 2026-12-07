@@ -1,5 +1,5 @@
-/** Единый список провайдеров: обычный DNS для AWG/bootstrap и DoH для proxy-клиентов.
- * Адреса опубликованы на https://info.dns.malw.link/ и https://pereval.top/.
+/** Single list of providers: plain DNS for AWG/bootstrap and DoH for proxy clients.
+ * The addresses are published at https://info.dns.malw.link/ and https://pereval.top/.
  */
 export const DNS_PROVIDERS = [
   { name: "MALW", ips: ["179.254.166.171", "164.5.224.81"], doh: "https://dns.malw.link/dns-query" },

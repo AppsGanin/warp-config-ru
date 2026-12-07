@@ -69,7 +69,7 @@ export async function buildClash(p: ClashParams): Promise<string> {
       // route IPv6 into the tunnel too
       .replace(/allowed-ips:\s*\['0\.0\.0\.0\/0'\]/, `allowed-ips: ['0.0.0.0/0', '::/0']`)
       // flip BOTH `ipv6: false` — top-level (stack/routing) and the dns block
-      // (без него AAAA не резолвятся и IPv6-путь для доменов не задействуется).
+      // (without it AAAA records do not resolve and the IPv6 path is not used for domains).
       // Keeps indentation; the injected `  ipv6: <addr>` above isn't `false`.
       .replace(/^(\s*)ipv6: false$/gm, "$1ipv6: true")
       // drop the rule that would otherwise kill all IPv6 egress

@@ -4,12 +4,12 @@ import { DONATE_URL } from "@/config/donate";
 import { WARP_HOSTS, WARP_PORTS } from "@/config/endpoints";
 import type { ConfigFormat, WarpHostChoice, WarpPort, WarpPortChoice } from "@/types";
 
-/** Подпись для выбора эндпоинта: «Авто» или сам хост. */
+/** Display label for the endpoint choice: auto or the host itself. */
 const hostLabel = (choice: string): string => (choice === "auto" ? "Авто" : choice);
-/** Подпись для выбора порта: «Авто» или номер. */
+/** Display label for the port choice: auto or the number. */
 const portLabel = (choice: WarpPortChoice): string => (choice === "auto" ? "Авто" : String(choice));
 
-/** callback-параметр в порт; всё, кроме известных портов, — «Авто». */
+/** Converts a callback parameter into a port; anything but known ports means auto. */
 function portOf(p: string | undefined): WarpPortChoice {
   const n = Number(p);
   return (WARP_PORTS as readonly number[]).includes(n) ? (n as WarpPort) : "auto";
@@ -114,8 +114,8 @@ function formatMenu(): Menu {
       "👋 <b>WARP Config RU</b>\n\n" +
       "Сгенерирую рабочий конфиг Cloudflare WARP со свежими ключами.\n\n" +
       "Формат:",
-    // Все форматы ведут к выбору эндпоинта → порта. IPv6 выключен (включить
-    // можно на сайте).
+    // Every format leads to the endpoint → port choice. IPv6 is off (it can be
+    // enabled on the site).
     rows: [
       [btn(`${FORMAT.amneziawg.emoji} AmneziaWG`, "f:amneziawg"), btn(`${FORMAT.clash.emoji} Clash`, "f:clash")],
       [btn(`${FORMAT.xray.emoji} Xray`, "f:xray")],
@@ -126,7 +126,7 @@ function formatMenu(): Menu {
 const HOST_CHOICES: WarpHostChoice[] = ["auto", ...WARP_HOSTS];
 const PORT_CHOICES: WarpPortChoice[] = ["auto", ...WARP_PORTS];
 
-// Хост выбран → шаг порта (h:format:host). Порт выбран → генерация.
+// Host chosen → port step (h:format:host). Port chosen → generation.
 function endpointMenu(format: ConfigFormat): Menu {
   const f = FORMAT[format];
   return {
@@ -154,7 +154,7 @@ function summary(format: ConfigFormat, host: string, port: WarpPortChoice): stri
   return `${f.emoji} <b>${f.label}</b> · ${hostLabel(host)} · ${portLabel(port)}`;
 }
 
-/** Неизвестный callback-формат оставляем совместимым с AmneziaWG. */
+/** An unknown callback format stays compatible with AmneziaWG. */
 function formatOf(p1: string): ConfigFormat {
   switch (p1) {
     case "xray":
@@ -177,7 +177,7 @@ function captionFor(format: ConfigFormat): string {
   }
 }
 
-/** Спонсорская строка для подписи к файлу (пусто, если блок выключен). */
+/** Sponsor line for the file caption (empty when the block is off). */
 function sponsorLine(): string {
   if (!isSponsorEnabled()) return "";
   return `\n\n💎 <b>${esc(SPONSOR.title)}:</b> ${esc(SPONSOR.text)}\n<a href="${esc(SPONSOR.url)}">${esc(SPONSOR.cta)}</a>`;
@@ -213,8 +213,8 @@ async function onCallback(cq: TgCallback): Promise<void> {
   const [kind, p1, p2, p3] = data.split(":");
   const show = (menu: Menu) => edit(chatId, messageId, menu.text, menu.rows);
 
-  // "Ещё конфиг" обычно приходит с сообщения-файла (его текст editMessageText
-  // не правит), поэтому начинаем заново новым сообщением.
+  // The "one more config" flow usually comes from a message with a file (its text cannot be
+  // edited by editMessageText), so we start over with a new message.
   if (kind === "restart") {
     await answer(cq.id);
     const menu = formatMenu();
@@ -222,7 +222,7 @@ async function onCallback(cq: TgCallback): Promise<void> {
     return;
   }
 
-  // В старых сообщениях могут остаться кнопки с удалённым адресом.
+  // Old messages may still hold buttons with a removed address.
   if ((kind === "h" || kind === "g") && !HOST_CHOICES.some((host) => host === p2)) {
     await answer(cq.id, "Этот адрес больше не используется. Выберите другой.");
     await show(endpointMenu(formatOf(p1)));
@@ -239,10 +239,10 @@ async function onCallback(cq: TgCallback): Promise<void> {
         format,
         host: p2 as WarpHostChoice,
         port,
-        // IPv6 не передаём: дефолт — выключен (v4-only).
+        // IPv6 is not passed: the default is off (v4-only).
       });
-      // Результат — одно сообщение: сам файл, со сводкой и подсказкой в подписи
-      // и кнопкой «Ещё конфиг». Служебное «Генерирую…» удаляем.
+      // The result is a single message: the file itself, with the summary and the hint
+      // in the caption and the "one more config" button. The service "generating…" message is deleted.
       const caption = `✅ <b>Готово!</b>\n\n${summary(format, p2, port)}\n\n${captionFor(format)}${sponsorLine()}`;
       await sendDocument(chatId, result.fileName, result.config, caption, [
         [btn("🔄 Ещё конфиг", "restart")],
@@ -264,7 +264,7 @@ async function onCallback(cq: TgCallback): Promise<void> {
       await show(endpointMenu(formatOf(p1)));
       break;
     case "h":
-      // Хост выбран (p2) → шаг порта.
+      // Host chosen (p2) → port step.
       await show(portMenu(formatOf(p1), p2));
       break;
   }

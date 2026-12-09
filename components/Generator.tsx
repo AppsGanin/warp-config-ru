@@ -319,7 +319,7 @@ export default function Generator({
       .then((res) => res.json() as Promise<StatusResponse>)
       .then((s) => {
         if (cancelled || !s.limited) return;
-        startPause("ratelimit", s.retryAfter);
+        startPause("ratelimit", s.retryAfter, "status");
       })
       .catch(() => {});
     return () => {
@@ -327,10 +327,15 @@ export default function Generator({
     };
   }, []);
 
-  function startPause(code: ApiErrorCode, seconds: number) {
+  /**
+   * Shows the pause. `source` tells how the visitor learned of it: "status" is the
+   * notice on page load, "response" is a refusal to their own generate click.
+   */
+  function startPause(code: ApiErrorCode, seconds: number, source: "status" | "response") {
     const t = Date.now();
     setNow(t);
     setLimit({ code, until: t + seconds * 1000 });
+    track("limit_shown", { reason: code, seconds, source });
   }
 
   const wait = limit ? Math.max(0, Math.ceil((limit.until - now) / 1000)) : 0;
@@ -362,7 +367,7 @@ export default function Generator({
       const json = (await res.json()) as ApiResponse;
       if (!json.success) {
         if (json.retryAfter && (json.code === "ratelimit" || json.code === "throttled")) {
-          startPause(json.code, json.retryAfter);
+          startPause(json.code, json.retryAfter, "response");
         } else {
           setError(errorText(json.code, json.error));
         }

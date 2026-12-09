@@ -21,6 +21,13 @@ export const SITE_KEYWORDS = [
   "бесплатный vpn конфиг",
 ];
 
+/**
+ * Date of the last change to the page copy or the connection guides (ISO,
+ * YYYY-MM-DD), reported as `lastModified` in the sitemap. Bump it when the
+ * text on the pages changes — not on every deploy, or crawlers learn to ignore it.
+ */
+export const CONTENT_UPDATED = "2026-12-07";
+
 export const GITHUB_URL = "https://github.com/AppsGanin/warp-config-ru";
 export const TELEGRAM_URL = "https://t.me/warpgenrubot";
 

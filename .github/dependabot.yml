@@ -6,9 +6,25 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
-      # Minor and patch updates arrive as one PR; majors come separately.
+      # Minor and patch updates arrive as one PR.
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # These move together and need a manual migration (Next 16 with its
+      # eslint-config-next / @next/third-parties, ESLint and typescript-eslint
+      # with TypeScript); @types/node must match the Node version in engines.
+      - dependency-name: next
+        update-types: [version-update:semver-major]
+      - dependency-name: "@next/third-parties"
+        update-types: [version-update:semver-major]
+      - dependency-name: eslint-config-next
+        update-types: [version-update:semver-major]
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:

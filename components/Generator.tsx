@@ -18,7 +18,7 @@ import type {
 } from "@/types";
 import { DEFAULT_HOST_CHOICE, DEFAULT_PORT_CHOICE, WARP_HOSTS, WARP_PORTS } from "@/config/endpoints";
 import { track } from "@/lib/analytics";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 const FORMAT_OPTIONS: readonly { value: ConfigFormat; label: string }[] = [
   { value: "amneziawg", label: "Amnezia" },
@@ -99,11 +99,16 @@ function Select({
   options: readonly { value: string; label: string }[];
   onChange: (value: string) => void;
 }) {
+  // A real <label for>: a <select> inside a fieldset/legend has no accessible name.
+  const id = useId();
   return (
-    <fieldset className="m-0 border-0 p-0">
-      <legend className="mb-2 block text-sm font-semibold text-ink">{label}</legend>
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold text-ink">
+        {label}
+      </label>
       <div className="relative">
         <select
+          id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className="w-full cursor-pointer appearance-none rounded-full border border-hairline bg-surface-soft px-4 py-2.5 pr-9 text-sm font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
@@ -127,7 +132,7 @@ function Select({
           <path d="M6 9l6 6 6-6" />
         </svg>
       </div>
-    </fieldset>
+    </div>
   );
 }
 

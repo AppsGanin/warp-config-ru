@@ -19,5 +19,5 @@
   <!-- wordmark -->
   <text x="150" y="66" font-family="Manrope,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="48" font-weight="800" letter-spacing="-1.5" fill="#1c1917">WARP</text>
   <text x="152" y="94" font-family="Manrope,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="18" font-weight="600" fill="#57534e">Config Generator</text>
-  <text x="152" y="117" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="12.5" fill="#a8a29e">AmneziaWG · Clash</text>
+  <text x="152" y="117" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="12.5" fill="#a8a29e">AmneziaWG · Clash · Xray</text>
 </svg>

@@ -1,20 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, GITHUB_URL, TELEGRAM_URL } from "@/config/site";
 import { SITE_URL, isMirrorSite } from "@/lib/site-url";
 import "./globals.css";
 
-const sans = Manrope({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700", "800"],
+// Fonts are self-hosted (assets/fonts): the build does not depend on Google Fonts
+// being reachable, and visitors do not contact Google for them. Both are
+// variable fonts, so one file covers every weight.
+const sans = localFont({
+  src: "../assets/fonts/Manrope-latin-cyrillic.woff2",
+  weight: "200 800",
   variable: "--font-sans-ui",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const jetbrains = localFont({
+  src: "../assets/fonts/JetBrainsMono-latin.woff2",
+  weight: "400 800",
   variable: "--font-mono-code",
   display: "swap",
 });

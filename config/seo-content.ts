@@ -35,7 +35,7 @@ export interface FormatPage {
   faq: FaqItem[];
 }
 
-export interface CommonFaqItem extends FaqItem {}
+export type CommonFaqItem = FaqItem;
 
 /** Format pages, keyed by ConfigFormat. */
 export const FORMAT_PAGES: Record<ConfigFormat, FormatPage> = {

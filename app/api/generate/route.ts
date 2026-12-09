@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { generateConfig } from "@/lib/warp";
 import { WarpError } from "@/lib/errors";
+import { cloudflareCooldown, siteLimiter, COOLDOWN_SECONDS } from "@/lib/guards";
+import { clientKey } from "@/lib/throttle";
 import { WARP_HOSTS, WARP_PORTS, DEFAULT_HOST_CHOICE, DEFAULT_PORT_CHOICE } from "@/config/endpoints";
 import type { ApiErrorCode, ApiResponse, WarpHost, WarpHostChoice, WarpPort, WarpPortChoice } from "@/types";
 
@@ -8,28 +10,50 @@ import type { ApiErrorCode, ApiResponse, WarpHost, WarpHostChoice, WarpPort, War
 // Node runtime for node:crypto key generation.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Registration is allowed up to REGISTRATION_BUDGET_MS (20 s) on top of key
+// generation and building; the platform default would cut it off earlier.
+export const maxDuration = 30;
 
-/** HTTP status per error code: 429 — Cloudflare rate limit, 504 — no response from it. */
+/** HTTP status per error code: 429 — a rate limit (Cloudflare's or ours), 504 — no response from it. */
 const STATUS: Record<ApiErrorCode, number> = {
   ratelimit: 429,
+  throttled: 429,
   cloudflare: 502,
   network: 504,
   config: 500,
   internal: 500,
 };
 
+// The response carries a private key: it must never end up in a cache.
+const NO_STORE = { "Cache-Control": "no-store" };
+
+/** A 429 with the wait in both the Retry-After header and the body. */
+function limited(code: "ratelimit" | "throttled", error: string, retryAfter: number): NextResponse<ApiResponse> {
+  return NextResponse.json(
+    { success: false, error, code, retryAfter },
+    { status: 429, headers: { ...NO_STORE, "Retry-After": String(retryAfter) } },
+  );
+}
+
 export async function POST(req: Request): Promise<NextResponse<ApiResponse>> {
+  const quota = siteLimiter.check(clientKey(req));
+  if (!quota.ok) return limited("throttled", "Слишком много запросов", quota.retryAfter);
+
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ success: false, error: "Некорректный запрос" }, { status: 400 });
+    return NextResponse.json({ success: false, error: "Некорректный запрос" }, { status: 400, headers: NO_STORE });
   }
 
+  // A JSON null or a bare value is not a request either.
+  if (typeof body !== "object" || body === null) {
+    return NextResponse.json({ success: false, error: "Некорректный запрос" }, { status: 400, headers: NO_STORE });
+  }
   const b = body as Record<string, unknown>;
 
   if (b.format !== "amneziawg" && b.format !== "clash" && b.format !== "xray") {
-    return NextResponse.json({ success: false, error: "Неизвестный формат" }, { status: 400 });
+    return NextResponse.json({ success: false, error: "Неизвестный формат" }, { status: 400, headers: NO_STORE });
   }
   const format = b.format;
 
@@ -50,14 +74,15 @@ export async function POST(req: Request): Promise<NextResponse<ApiResponse>> {
       port,
       ipv6,
     });
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({ success: true, data }, { headers: NO_STORE });
   } catch (err) {
     console.error("generate error:", err);
     const code: ApiErrorCode = err instanceof WarpError ? err.code : "internal";
     const error = err instanceof Error ? err.message : "Неизвестная ошибка";
-    // Retry-After hints the client to back off: the Cloudflare quota is counted
-    // per IP and recovers within minutes.
-    const headers = code === "ratelimit" ? { "Retry-After": "60" } : undefined;
-    return NextResponse.json({ success: false, error, code }, { status: STATUS[code], headers });
+    if (code === "ratelimit") {
+      // Retry-After hints the client to back off: the Cloudflare quota is counted per IP.
+      return limited("ratelimit", error, cloudflareCooldown.remaining() || COOLDOWN_SECONDS);
+    }
+    return NextResponse.json({ success: false, error, code }, { status: STATUS[code], headers: NO_STORE });
   }
 }

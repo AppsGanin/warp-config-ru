@@ -1,6 +1,7 @@
 import { pickMask } from "@/config/warp-mask";
 import { DOH_SERVERS } from "@/config/dns";
 import { DIRECT_DOMAINS, PRIVATE_IPS } from "@/config/direct-domains";
+import { WARP_CLIENT_IPV4, WARP_MTU, WARP_PUBLIC_KEY } from "@/config/warp";
 
 export interface XrayParams {
   privateKey: string;
@@ -38,13 +39,15 @@ export function buildXray(p: XrayParams): string {
       {
         protocol: "wireguard",
         settings: {
-          address: p.ipv6 ? ["172.16.0.2/32", p.clientIPv6.replace(/\/\d+$/, "") + "/128"] : ["172.16.0.2/32"],
-          mtu: 1280,
+          address: p.ipv6
+            ? [`${WARP_CLIENT_IPV4}/32`, p.clientIPv6.replace(/\/\d+$/, "") + "/128"]
+            : [`${WARP_CLIENT_IPV4}/32`],
+          mtu: WARP_MTU,
           domainStrategy: p.ipv6 ? "ForceIP" : "ForceIPv4",
           peers: [{
             allowedIPs: p.ipv6 ? ["0.0.0.0/0", "::/0"] : ["0.0.0.0/0"],
             endpoint: p.host + ":" + p.port,
-            publicKey: "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+            publicKey: WARP_PUBLIC_KEY,
           }],
           secretKey: p.privateKey,
         },

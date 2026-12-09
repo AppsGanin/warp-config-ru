@@ -11,8 +11,7 @@ const HEADERS = {
 export interface WarpRegistration {
   /**
    * Client interface IPv6, the only per-registration value we need — the peer
-   * public key and the IPv4 (172.16.0.2) are WARP constants baked into the
-   * builders. Registration itself is still required: it's what makes the
+   * public key and the IPv4 are WARP constants from config/warp.ts. Registration itself is still required: it's what makes the
    * freshly generated key valid at the WARP endpoint.
    */
   clientIPv6: string;
@@ -30,13 +29,21 @@ interface WarpResponse {
   };
 }
 
+/**
+ * Time for the whole registration (both requests together), ms. Each request
+ * retries on its own, so without a shared deadline the worst case would be the
+ * per-request budget twice over. Must stay below `maxDuration` of the route.
+ */
+export const REGISTRATION_BUDGET_MS = 20_000;
+
 /** A Cloudflare request: retries 429 and network failures, everything else passes through. */
-async function call(url: string, init: RequestInit): Promise<Response> {
+async function call(url: string, init: RequestInit, deadline: number): Promise<Response> {
   // Headers are merged, not replaced: activation adds Bearer on top of the shared ones.
   const headers = new Headers(HEADERS);
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
   try {
-    return await fetchWithRetry(url, { ...init, headers });
+    // Whatever the first request left is all the second one gets.
+    return await fetchWithRetry(url, { ...init, headers }, { budgetMs: deadline - Date.now() });
   } catch (err) {
     throw new WarpError("network", "Не удалось связаться с Cloudflare", { cause: err });
   }
@@ -61,18 +68,26 @@ async function json<T>(res: Response, what: string): Promise<T> {
  * enables WARP, returning the peer key and assigned client addresses needed to
  * build a working config.
  */
-export async function registerWarp(publicKey: string): Promise<WarpRegistration> {
-  const reg = await call(`${BASE_URL}/reg`, {
-    method: "POST",
-    body: JSON.stringify({
-      install_id: "",
-      tos: new Date().toISOString(),
-      key: publicKey,
-      fcm_token: "",
-      type: "ios",
-      locale: "en_US",
-    }),
-  });
+export async function registerWarp(
+  publicKey: string,
+  { budgetMs = REGISTRATION_BUDGET_MS }: { budgetMs?: number } = {},
+): Promise<WarpRegistration> {
+  const deadline = Date.now() + budgetMs;
+  const reg = await call(
+    `${BASE_URL}/reg`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        install_id: "",
+        tos: new Date().toISOString(),
+        key: publicKey,
+        fcm_token: "",
+        type: "ios",
+        locale: "en_US",
+      }),
+    },
+    deadline,
+  );
   if (!reg.ok) throw httpError(reg, "Регистрация не удалась");
 
   const regData = await json<RegResponse>(reg, "регистрации");
@@ -80,11 +95,15 @@ export async function registerWarp(publicKey: string): Promise<WarpRegistration>
   const token = regData.result?.token;
   if (!id || !token) throw new WarpError("cloudflare", "Некорректный ответ регистрации Cloudflare");
 
-  const warp = await call(`${BASE_URL}/reg/${id}`, {
-    method: "PATCH",
-    headers: { ...HEADERS, Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ warp_enabled: true }),
-  });
+  const warp = await call(
+    `${BASE_URL}/reg/${id}`,
+    {
+      method: "PATCH",
+      headers: { ...HEADERS, Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ warp_enabled: true }),
+    },
+    deadline,
+  );
   if (!warp.ok) throw httpError(warp, "Активация WARP не удалась");
 
   const warpData = await json<WarpResponse>(warp, "конфигурации WARP");

@@ -28,3 +28,10 @@ npm-debug.log*
 # vercel / netlify
 .vercel
 .netlify
+
+# python
+__pycache__/
+*.pyc
+
+# local agent scratch
+.remember/

@@ -3,6 +3,7 @@ import { WARP_IP_POOL, WARP_PORTS } from "@/config/endpoints";
 import { generateKeyPair } from "./crypto";
 import { registerWarp } from "./cloudflare";
 import { WarpError } from "./errors";
+import { cloudflareCooldown } from "./guards";
 import { buildAmneziaWG } from "./builders/amneziawg";
 import { buildClash } from "./builders/clash";
 import { buildXray } from "./builders/xray";
@@ -19,10 +20,19 @@ const pick = <T,>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.lengt
  * user-facing text, the HTTP status and the `reason` in analytics.
  */
 export async function generateConfig(req: GenerateRequest): Promise<GenerateResult> {
+  // Cloudflare refused a moment ago: do not ask again until the pause is over.
+  if (cloudflareCooldown.remaining() > 0) {
+    throw new WarpError("ratelimit", "Cloudflare ограничил регистрацию");
+  }
   try {
-    return await buildConfig(req);
+    const result = await buildConfig(req);
+    cloudflareCooldown.clear();
+    return result;
   } catch (err) {
-    if (err instanceof WarpError) throw err;
+    if (err instanceof WarpError) {
+      if (err.code === "ratelimit") cloudflareCooldown.trip();
+      throw err;
+    }
     throw new WarpError("config", err instanceof Error ? err.message : "Не получилось собрать конфиг", { cause: err });
   }
 }

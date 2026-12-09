@@ -2,6 +2,7 @@ import { MASK_1, MASK_2, MASK_3 } from "@/config/warp-mask";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { DNS_SERVERS, DOH_SERVERS } from "@/config/dns";
+import { WARP_CLIENT_IPV4, WARP_MTU, WARP_PUBLIC_KEY } from "@/config/warp";
 
 // Single universal template (PC / phone / router) — the source of truth; there
 // is no generator. Force-bundled into the function via next.config.mjs.
@@ -49,6 +50,9 @@ export async function buildClash(p: ClashParams): Promise<string> {
     .replace(/DOH_SERVERS/g, JSON.stringify(DOH_SERVERS))
     .replace(/DNS_SERVERS/g, JSON.stringify(DNS_SERVERS))
     .replace("  - DNS_DIRECT_RULES", DNS_SERVERS.map((ip) => `  - IP-CIDR,${ip}/32,DIRECT,no-resolve`).join("\n"))
+    .replace("WARP_CLIENT_IPV4", WARP_CLIENT_IPV4)
+    .replace("WARP_PUBLIC_KEY", WARP_PUBLIC_KEY)
+    .replace("WARP_MTU", String(WARP_MTU))
     .replace(/private-key:[^\n]*/, `private-key: ${p.privateKey}`)
     .replace(/^ {4}server:.*$/gm, `    server: ${p.host}`)
     .replace(/^ {4}port:.*$/gm, `    port: ${p.port}`);

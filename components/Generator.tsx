@@ -6,10 +6,12 @@ import type { Sponsor } from "@/config/sponsor";
 import { copyConfig, download } from "@/lib/config-actions";
 import { errorText } from "@/lib/error-text";
 import type {
+  ApiErrorCode,
   ApiResponse,
   ConfigFormat,
   ConfigMeta,
   GenerateResult,
+  StatusResponse,
   WarpHostChoice,
   WarpPort,
   WarpPortChoice,
@@ -280,6 +282,9 @@ export default function Generator({
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GenerateResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A 429 pause (Cloudflare's or ours): the button counts it down instead of a bare error.
+  const [limit, setLimit] = useState<{ code: ApiErrorCode; until: number } | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const [copied, setCopied] = useState(false);
 
   const [os, setOs] = useState<OsId>("windows");
@@ -290,6 +295,40 @@ export default function Generator({
 
   // Preselect the tab matching the user's OS (client-side only, to keep hydration intact).
   useEffect(() => setOs(detectOs()), []);
+
+  // Tick once a second while a pause is on; clear it when it is over.
+  useEffect(() => {
+    if (!limit) return;
+    const id = window.setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (t >= limit.until) setLimit(null);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [limit]);
+
+  // If Cloudflare is limiting generation right now, say so before the first click.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/status", { cache: "no-store" })
+      .then((res) => res.json() as Promise<StatusResponse>)
+      .then((s) => {
+        if (cancelled || !s.limited) return;
+        startPause("ratelimit", s.retryAfter);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function startPause(code: ApiErrorCode, seconds: number) {
+    const t = Date.now();
+    setNow(t);
+    setLimit({ code, until: t + seconds * 1000 });
+  }
+
+  const wait = limit ? Math.max(0, Math.ceil((limit.until - now) / 1000)) : 0;
 
   function openGuide(f: ConfigFormat) {
     setGuideFormat(f);
@@ -305,6 +344,7 @@ export default function Generator({
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (wait > 0) return;
     setLoading(true);
     setError(null);
 
@@ -316,7 +356,11 @@ export default function Generator({
       });
       const json = (await res.json()) as ApiResponse;
       if (!json.success) {
-        setError(errorText(json.code, json.error));
+        if (json.retryAfter && (json.code === "ratelimit" || json.code === "throttled")) {
+          startPause(json.code, json.retryAfter);
+        } else {
+          setError(errorText(json.code, json.error));
+        }
         track("generate_error", { format, reason: json.code ?? "api", message: json.error });
         return;
       }
@@ -383,7 +427,7 @@ export default function Generator({
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || wait > 0}
           className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-on-brand shadow-[0_10px_24px_-10px_rgba(246,130,31,0.75)] transition-all hover:-translate-y-px hover:bg-brand-hover active:translate-y-0 disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-mute disabled:shadow-none"
         >
           {loading ? (
@@ -394,6 +438,8 @@ export default function Generator({
               />
               Генерация…
             </>
+          ) : wait > 0 ? (
+            `Повторить через ${wait} с`
           ) : (
             <>
               <svg
@@ -413,6 +459,14 @@ export default function Generator({
       </form>
 
       <div aria-live="polite">
+        {limit && wait > 0 && (
+          <p
+            className="mt-4 rounded-xl border border-hairline bg-surface-soft px-4 py-3 text-sm text-body"
+            role="status"
+          >
+            {errorText(limit.code, "")} Кнопка снова заработает сама.
+          </p>
+        )}
         {error && (
           <p
             className="mt-4 rounded-xl border border-hairline bg-surface-soft px-4 py-3 text-sm text-body"

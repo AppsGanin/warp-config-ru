@@ -18,6 +18,8 @@ export function PageShell({
       <div className="w-full max-w-2xl">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
           <Link href="/" className="flex items-center gap-2.5 text-[15px] font-extrabold tracking-tight text-ink">
+            {/* A small static SVG: next/image would only add a wrapper. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" width={28} height={28} className="rounded-lg" />
             {SITE_NAME}
           </Link>

@@ -6,8 +6,6 @@ import "./ts-hooks.mjs";
 const { registerWarp } = await import("../lib/cloudflare.ts");
 const { WarpError } = await import("../lib/errors.ts");
 
-// Short pauses: the tests check the code logic, not the actual timing.
-const policy = { attempts: 1 };
 const pub = Buffer.from(generateKeyPairSync("x25519").publicKey.export({ type: "spki", format: "der" }).slice(-32)).toString("base64");
 
 /** Replaces fetch and returns the request log (url, method, headers). */
@@ -80,5 +78,20 @@ test("сетевой сбой — код network", async () => {
 test("без война в ответе — cloudflare", async () => {
   await withFetch(() => Response.json({ result: {} }), async () => {
     await assert.rejects(() => registerWarp(pub), (err) => err instanceof WarpError && err.code === "cloudflare");
+  });
+});
+
+test("бюджет времени общий: на активацию остаётся то, что не потратила регистрация", async () => {
+  await withFetch(async (n) => {
+    // Registration eats the whole budget, so activation must not even start.
+    await new Promise((r) => setTimeout(r, 80));
+    return n === 1 ? regOk() : warpOk();
+  }, async (calls) => {
+    await assert.rejects(() => registerWarp(pub, { budgetMs: 50 }), (err) => {
+      assert.ok(err instanceof WarpError);
+      assert.equal(err.code, "network");
+      return true;
+    });
+    assert.equal(calls.length, 1);
   });
 });

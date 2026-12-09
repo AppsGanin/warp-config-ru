@@ -1,4 +1,7 @@
 import { generateConfig } from "./warp";
+import { WarpError } from "./errors";
+import { errorText, withRetry } from "./error-text";
+import { botLimiter, cloudflareCooldown } from "./guards";
 import { SPONSOR, isSponsorEnabled } from "@/config/sponsor";
 import { DONATE_URL } from "@/config/donate";
 import { WARP_HOSTS, WARP_PORTS } from "@/config/endpoints";
@@ -55,12 +58,31 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 
 // ── Telegram API helpers ──────────────────────────────────────────────────
+/** A Telegram answer is quick; a hung request must not hold the whole update. */
+const TG_TIMEOUT_MS = 10_000;
+/** Uploading the config file takes longer than a plain call. */
+const TG_UPLOAD_TIMEOUT_MS = 20_000;
+
+/**
+ * Calls the Bot API and logs a refusal (the API answers 200 with `ok: false` or
+ * a 4xx), which would otherwise be silent: the user just gets no message. Only
+ * the method name is logged — the URL carries the bot token.
+ */
+async function call(method: string, init: RequestInit, timeoutMs: number): Promise<{ ok?: boolean; description?: string }> {
+  const res = await fetch(`${API}/${method}`, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  const data = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
+  if (!res.ok || data.ok === false) {
+    console.error(`telegram ${method} failed: HTTP ${res.status} ${data.description ?? ""}`.trim());
+  }
+  return data;
+}
+
 async function tg(method: string, body: unknown): Promise<void> {
-  await fetch(`${API}/${method}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  await call(
+    method,
+    { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) },
+    TG_TIMEOUT_MS,
+  );
 }
 
 async function answer(callbackId: string, text?: string): Promise<void> {
@@ -99,7 +121,7 @@ async function sendDocument(
   form.append("parse_mode", "HTML");
   if (rows) form.append("reply_markup", JSON.stringify(kb(rows)));
   form.append("document", new Blob([content], { type: "text/plain" }), fileName);
-  await fetch(`${API}/sendDocument`, { method: "POST", body: form });
+  await call("sendDocument", { method: "POST", body: form }, TG_UPLOAD_TIMEOUT_MS);
 }
 
 async function deleteMessage(chatId: number, messageId: number): Promise<void> {
@@ -190,7 +212,7 @@ async function onMessage(m: TgMessage): Promise<void> {
       m.chat.id,
       "Я генерирую рабочие конфиги <b>Cloudflare WARP</b> со свежими ключами.\n\n" +
         "• <b>AmneziaWG</b> (.conf) — для AmneziaVPN\n" +
-        "• <b>Clash</b> (.yaml) — для Mihomo Party / FlClash / Nikki\n\n" +
+        "• <b>Clash</b> (.yaml) — для Clash Mi, Clash Verge Rev, ClashFX и Clash Meta for Android\n\n" +
         "• <b>Xray</b> (.json) — полный конфиг Xray-core с noise-пакетами\n\n" +
         "Нажмите /start, чтобы начать.\n\n" +
         "❤️ Проект бесплатный — поддержать можно по кнопке ниже.",
@@ -231,8 +253,16 @@ async function onCallback(cq: TgCallback): Promise<void> {
 
   if (kind === "g") {
     await answer(cq.id);
-    await edit(chatId, messageId, "⏳ Генерирую конфиг…", []);
     const format = formatOf(p1);
+    // Same brake as on the site: a chat's own limit (generateConfig adds the Cloudflare pause).
+    const quota = botLimiter.check(String(chatId));
+    if (!quota.ok) {
+      await edit(chatId, messageId, `⚠️ ${esc(withRetry(errorText("throttled", ""), quota.retryAfter))}`, [
+        [btn("🔄 Заново", "restart")],
+      ]);
+      return;
+    }
+    await edit(chatId, messageId, "⏳ Генерирую конфиг…", []);
     const port = portOf(p3);
     try {
       const result = await generateConfig({
@@ -250,8 +280,11 @@ async function onCallback(cq: TgCallback): Promise<void> {
       ]);
       await deleteMessage(chatId, messageId);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Неизвестная ошибка";
-      await edit(chatId, messageId, `⚠️ Не получилось: ${esc(msg)}`, [[btn("🔄 Заново", "restart")]]);
+      // The same wording as on the site; the raw message (with the HTTP status) goes to the log.
+      console.error("telegram generate error:", err);
+      const code = err instanceof WarpError ? err.code : "internal";
+      const text = withRetry(errorText(code, ""), code === "ratelimit" ? cloudflareCooldown.remaining() : undefined);
+      await edit(chatId, messageId, `⚠️ ${esc(text)}`, [[btn("🔄 Заново", "restart")]]);
     }
     return;
   }
@@ -285,12 +318,11 @@ async function setWebhook(url: string): Promise<{ ok?: boolean; description?: st
     drop_pending_updates: true,
   };
   if (WEBHOOK_SECRET) body.secret_token = WEBHOOK_SECRET;
-  const res = await fetch(`${API}/setWebhook`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  return res.json();
+  return call(
+    "setWebhook",
+    { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) },
+    TG_TIMEOUT_MS,
+  );
 }
 
 /** One-shot bot setup: command menu (/start, /help) + webhook. */

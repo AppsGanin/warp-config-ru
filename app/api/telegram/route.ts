@@ -7,11 +7,11 @@ import {
   type TgUpdate,
 } from "@/lib/telegram";
 
-// Webhook entry point. Optional — the bot also runs via long polling
-// (bot/index.ts, `npm run bot`), which needs no public URL. Shared logic lives
-// in lib/telegram.ts.
+// Webhook entry point of the Telegram bot. Shared logic lives in lib/telegram.ts.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// A generation inside the update can take as long as on the site.
+export const maxDuration = 30;
 
 export async function POST(req: Request): Promise<NextResponse> {
   if (!TELEGRAM_TOKEN) {

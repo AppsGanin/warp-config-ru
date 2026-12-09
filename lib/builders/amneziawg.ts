@@ -1,13 +1,6 @@
 import { pickMask } from "@/config/warp-mask";
 import { DNS_SERVERS } from "@/config/dns";
-
-const MTU = 1280;
-
-// WARP constants that are the same for every registration: the Cloudflare peer's
-// global public key and the interface address. The same values are hardcoded in
-// config/templates/clash.yaml.
-const WARP_PUBLIC_KEY = "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=";
-const CLIENT_IPV4 = "172.16.0.2";
+import { WARP_CLIENT_IPV4, WARP_MTU, WARP_PUBLIC_KEY } from "@/config/warp";
 
 export interface AmneziaWGParams {
   privateKey: string;
@@ -24,7 +17,7 @@ export interface AmneziaWGParams {
  */
 export function buildAmneziaWG(p: AmneziaWGParams): string {
   const dns = DNS_SERVERS.join(", ");
-  const address = p.ipv6 ? `${CLIENT_IPV4}, ${p.clientIPv6}` : CLIENT_IPV4;
+  const address = p.ipv6 ? `${WARP_CLIENT_IPV4}, ${p.clientIPv6}` : WARP_CLIENT_IPV4;
   const allowedIPs = p.ipv6 ? "0.0.0.0/0, ::/0" : "0.0.0.0/0";
 
   const iface = [
@@ -32,7 +25,7 @@ export function buildAmneziaWG(p: AmneziaWGParams): string {
     `PrivateKey = ${p.privateKey}`,
     `Address = ${address}`,
     `DNS = ${dns}`,
-    `MTU = ${MTU}`,
+    `MTU = ${WARP_MTU}`,
     "S1 = 0",
     "S2 = 0",
     "Jc = 4",

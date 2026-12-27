@@ -1,8 +1,6 @@
 // Single source of truth for the ad / sponsor block.
 //
-// OFF by default. It can be enabled in two ways:
-//   1. via the SPONSOR_ENABLED=1 env variable (no logic rebuild — handy on Vercel/Netlify);
-//   2. by flipping DEFAULT_ENABLED to true below.
+// Enabled by default. Set SPONSOR_ENABLED=0 to hide the block.
 //
 // Edit the copy and the link here — the block is picked up both by the site (result
 // modal) and by the Telegram bot (caption of the config file).
@@ -20,13 +18,12 @@ export interface Sponsor {
 
 const DEFAULT_ENABLED = true;
 
-// Placeholder: there is no advertiser yet, so we invite one to take the spot.
-// Replace it with a real offer once an affiliate deal is in place.
+// Offer details: https://app9204462247.tgcloud.ai/about
 export const SPONSOR: Sponsor = {
   title: "Реклама",
-  text: "Хотите здесь рекламу? Напишите — место свободно.",
-  cta: "Связаться",
-  url: "https://t.me/duelist",
+  text: "Ведёте чат в Telegram? Бот удаляет явный спам, а спорные сообщения присылает вам в личку на проверку.",
+  cta: "Попробовать бота",
+  url: "https://t.me/spamstop_ai?start=src_warp",
 };
 
 /**
